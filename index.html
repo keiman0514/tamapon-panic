@@ -609,7 +609,7 @@
         width: var(--mobile-left-touch);
         height: auto;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: min(52dvh, 220px) 18px 52px;
+        grid-template-rows: min(52dvh, 220px) 0px 70px;
         column-gap: 4px;
         row-gap: 4px;
         align-items: end;
@@ -719,7 +719,7 @@
     @media (hover: none) and (pointer: coarse) and (max-width: 430px) {
       .touch-pad--left {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: 152px 18px 42px;
+        grid-template-rows: 152px 0px 60px;
       }
 
       .touch-pad--right {
@@ -8348,12 +8348,18 @@
       if (!starting && !activeTouchMovePadStartedHorizontal) {
         return insideDown && activeTouchMovePadAction === "down" ? "down" : null;
       }
-      if (starting && insideDown) return "down";
+      // Require a deliberate slide past the gap before switching to soft drop.
+      if (insideDown) {
+        if (starting || activeTouchMovePadAction === "down") return "down";
+        return game.state === "playing" && y >= down.top + 5 ? "down" : null;
+      }
       const bottom = touchMovePadEl.querySelector('[data-touch="left"]').getBoundingClientRect().bottom;
       if (y > bottom || y < rect.top - 12 || x < rect.left - 12 || x > rect.right + 12) return null;
       const offset = x - (rect.left + rect.width / 2);
       // Ignore thumb jitter near the dividing line.
-      if (!starting && Math.abs(offset) < 6) return activeTouchMovePadAction;
+      if (!starting && Math.abs(offset) < 6) {
+        return activeTouchMovePadAction === "down" ? null : activeTouchMovePadAction;
+      }
       return offset < 0 ? "left" : "right";
     }
 
