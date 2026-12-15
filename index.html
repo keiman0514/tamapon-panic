@@ -455,8 +455,9 @@
     @media (hover: none) and (pointer: coarse) {
       :root {
         --mobile-side-ui: clamp(104px, 14dvw, 150px);
-        --mobile-left-touch: clamp(76px, 9.6dvw, 86px);
-        --mobile-right-touch: clamp(40px, 5.2dvw, 48px);
+        --mobile-margin: calc((100dvw - var(--mobile-frame-width) - var(--mobile-side-ui)) / 2);
+        --mobile-left-touch: clamp(60px, var(--mobile-margin) - env(safe-area-inset-left, 0px) - 4px, 120px);
+        --mobile-right-touch: min(82px, max(44px, var(--mobile-margin) - env(safe-area-inset-right, 0px) - 4px));
         --mobile-gap: 0px;
         --mobile-frame-height: 100dvh;
         --mobile-frame-width: calc(var(--mobile-frame-height) * 1000 / 960);
@@ -595,6 +596,7 @@
       }
 
       .touch-pad {
+        touch-action: none;
         display: grid;
         gap: 6px;
         pointer-events: auto;
@@ -607,7 +609,7 @@
         width: var(--mobile-left-touch);
         height: auto;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: 152px 18px 42px;
+        grid-template-rows: min(52dvh, 220px) 18px 52px;
         column-gap: 4px;
         row-gap: 4px;
         align-items: end;
@@ -623,7 +625,7 @@
         width: var(--mobile-right-touch);
         height: 100%;
         grid-template-columns: minmax(40px, 1fr);
-        grid-template-rows: 40px 40px 40px 160px;
+        grid-template-rows: repeat(3, min(44px, 14dvh)) min(49dvh, 205px);
         align-content: center;
         justify-content: end;
       }
@@ -646,9 +648,9 @@
         -webkit-tap-highlight-color: transparent;
       }
 
-      .touch-button:active,
+      .touch-pad--right .touch-button:active,
       .touch-button.is-pressed {
-        transform: translateY(2px) scale(0.97);
+        box-shadow: inset 0 0 14px rgba(255, 205, 85, 0.62);
         border-color: rgba(255, 230, 145, 0.82);
         background:
           linear-gradient(180deg, rgba(255, 225, 126, 0.4), rgba(255, 255, 255, 0.1)),
@@ -861,6 +863,94 @@
         max-width: 320px;
       }
     }
+    .app.story-scene:not(.story-scroll)::before {
+      content:""; position:fixed; inset:0; background:rgba(41,17,9,.21); pointer-events:none;
+    }
+    @media (hover: none) and (pointer: coarse) {
+      .app:not(.story-scene) aside {
+        aspect-ratio:auto; width:calc(100% - 8px); height:auto; padding: 2.6dvh 5px;
+        display:flex; flex-direction:column; align-items:stretch; gap:2dvh;
+        border:3px solid #ad572c; border-radius:15px; background:#fff2ce;
+        box-shadow:inset 0 0 0 3px #fffaf1; filter:none;
+      }
+      aside .panel:nth-of-type(3) {display:none}
+      aside .panel:nth-of-type(-n+2), aside .stats, aside .stats .stat, aside .stat .label,
+      aside .panel > .label, aside .next-list {
+        position:static; width:auto; height:auto; clip:auto; text-align:center; min-width:0;
+      }
+      aside .panel:nth-of-type(2) {order:-1; border-bottom:2px dotted #cd8b51}
+      aside .stats {display:grid; grid-template-columns:1fr 1fr; gap:1.6dvh 0}
+      aside .stats .stat:nth-child(n) {display:grid; justify-content:stretch; gap:2px; width:100%; height:auto}
+      aside .stats .stat:nth-child(4) {grid-column:1 / -1}
+      aside .stats .stat .label {overflow:visible}
+      aside .stats .stat:first-child, aside .stats .high-score-stat {grid-column:1 / -1}
+      aside .stat .label, aside .panel > .label {
+        display:block; font-size:clamp(10px,2.9dvh,14px); color:#984627; letter-spacing:0;
+      }
+      aside .stats .stat .value {font-size:clamp(12px,3.7dvh,18px); line-height:1.1}
+      aside .stats .stat:first-child .value {color:#c23540; font-size:clamp(14px,4.9dvh,22px)}
+      aside .stats .stat.high-score-stat .value {width:auto; font-size:clamp(11px,3.3dvh,16px)}
+      @media (max-height:340px) {
+        aside .stats {row-gap:3px}
+        .app:not(.story-scene) aside {gap:4px; padding-block:5px}
+      }
+      aside .stats .stat:nth-child(4) .value {font-size:clamp(11px,3.3dvh,16px)}
+      aside .bgm-stat {grid-column:1 / -1; pointer-events:auto; cursor:pointer; min-height:36px;
+        background:#ffdc8d; border-radius:12px; align-content:center}
+      aside .bgm-stat .label:after {content:" ON"}
+      aside .bgm-stat:has(.muted) .label:after {content:" OFF"}
+      aside .bgm-stat .value {display:none}
+      aside .next-list, aside .next-list[data-count="2"] {height:18dvh; grid-template-rows:100%; gap:0}
+      aside .next-canvas {object-fit:contain; max-height:18dvh; min-width:0}
+      aside .status-line {display:none}
+    }
+    .app.dialogue + .touch-controls .touch-pad--left,
+    .app.dialogue + .touch-controls .touch-button--back { display:none; }
+    .app.dialogue + .touch-controls .touch-pad--right { pointer-events:none; }
+    .app.dialogue + .touch-controls button { pointer-events:auto; }
+    #shop {
+      position: fixed; inset: 0; z-index: 8; isolation: isolate; touch-action: manipulation;
+      display: flex; align-items: center; justify-content: center; gap: 5vmin;
+      background: #ffd280 url("h1.png") center / cover;
+      font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", system-ui, sans-serif;
+      user-select: none; -webkit-user-select: none;
+    }
+    #shop[hidden], .shop-open .app, .shop-open .touch-controls { display: none; }
+    #shop::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(#50200547, transparent 55%, #5c180761);
+    }
+    #shop::after {
+      content: ""; position: absolute; inset: 0 0 auto; height: 6vmin;
+      background: repeating-linear-gradient(90deg,#e44635 0 8vmin,#fff5d7 8vmin 16vmin);
+      border-bottom: .7vmin solid #9f3321; box-shadow: 0 1vmin 2vmin #65300060;
+    }
+    .chef { height: 76vmin; align-self: end; margin-bottom: 2vmin; filter: drop-shadow(0 1vmin 0 #813a2877); animation: bob 3s ease-in-out infinite; }
+    @keyframes bob { 50% { transform: translateY(-1.5vmin) rotate(-2deg) } }
+    .shop-menu { display: grid; justify-items: center; gap: 2.2vmin; padding-top: 4vmin; }
+    .shop-menu h2 { margin: 0 0 1.5vmin; transform: rotate(-4deg); text-align: center; line-height: 1.06;
+      font-size: 12vmin; color: #ffde42; font-weight: 1000; -webkit-text-stroke: 1.6vmin #772b1c;
+      paint-order: stroke fill; filter: drop-shadow(0 0.8vmin 0 #732619) drop-shadow(0 0 0.65vmin #fff); }
+    .shop-menu h2 span { display: block; color: #fff7d8; font-size: 13vmin; }
+    #shop button { touch-action: manipulation; cursor: pointer; font-family: inherit; font-weight: 900; color: #602b1b;
+      background: #fff4cb; border: .7vmin solid #7a321c; box-shadow: 0 .9vmin #702516, inset 0 0 0 .6vmin #fff9e9;
+      border-radius: 7vmin; padding: 0; line-height: 1.15; }
+    #shop button:active { transform: translateY(.6vmin); }
+    #shop [data-mode] { font-size: 5.5vmin; width: 72vmin; height: 11.5vmin; }
+    #shop [aria-pressed=true] { background: #ffb82f; }
+    #shop [data-mode=knockout] { background: #e94536; color: white; text-shadow: 0 .5vmin #942315; }
+    #shop [data-mode=cpu] { background: #86ebdb; }
+    #shop .levels { display: flex; gap: 1vmin; }
+    #shop .levels button[aria-pressed=true] {box-shadow:0 .9vmin #702516, inset 0 0 0 .7vmin #ffed92}
+    #shop .levels button { width: 23.3vmin; height: 10vmin; font-size: 4vmin; }
+    #shop .levels button[aria-pressed=false] { background: #fff9e4; }
+    #shop .shop-help { position:absolute; right:max(3vmin,env(safe-area-inset-right)); top:9vmin; width:11vmin; height:11vmin; font-size:6vmin; }
+    #table { position:absolute; left: 3%; bottom: 1%; font-size: 6vmin; max-width: 39%; text-align:center; }
+    #reading { position:fixed; z-index:7; left:max(8px,env(safe-area-inset-left)); top:9px; font: bold 15px system-ui;
+      background:#fff6d9; color:#703616; padding:9px 14px; border:2px solid #a85a32; border-radius:22px; }
+    @media (orientation:portrait) and (pointer:coarse) { #shop, #reading { display:none; } }
+    @media (max-aspect-ratio: 5/4) { .chef { height:43vmin; position:absolute; left:0; z-index:-1; } }
+    @media (prefers-reduced-motion:reduce) { .chef {animation:none} }
   </style>
 </head>
 <body>
@@ -932,7 +1022,6 @@
           <li><b>P / Select</b> 一時停止</li>
           <li><b>M</b> BGM ON / OFF</li>
           <li><b>R</b> リスタート</li>
-          <li><b>C</b> エンディング確認</li>
         </ul>
       </section>
     </aside>
@@ -956,6 +1045,23 @@
   </div>
   <div class="mobile-fullscreen-notice" id="mobileFullscreenNotice" aria-live="polite"></div>
 
+  <section id="shop" hidden aria-label="たまぽん食堂">
+    <img class="chef" src="tamapon-guide.png" alt="たまぽん">
+    <div class="shop-menu">
+      <h2>たまぽん<span>パニック！</span></h2>
+      <div class="levels">
+        <button data-level="easy">イージー</button>
+        <button data-level="normal">ノーマル</button>
+        <button data-level="hard">ハード</button>
+      </div>
+      <button data-mode="knockout">ストーリーモード</button>
+      <button data-mode="solo">ひとりで挑戦</button>
+      <button data-mode="cpu">CPUと対戦</button>
+    </div>
+    <button class="shop-help" aria-label="遊び方">?</button>
+    <div id="table" aria-label="完成した料理"></div>
+  </section>
+  <button id="reading" hidden>自動送り</button>
   <script>
     "use strict";
 
@@ -969,7 +1075,7 @@
     const TILE_FLOAT_LIFT_PX = 3.5;
     const TILE_ACTIVE_GLOW = 0.18;
     const LANDING_BOUNCE_MS = 260;
-    const LANDING_SQUASH = 0.11;
+    const LANDING_SQUASH = 0.17;
     const BOARD_X = 353;
     const BOARD_Y = 109;
     const FRAME_ASSET_W = 665;
@@ -990,7 +1096,6 @@
     const START_LOGO_MS = 920;
     const OVER_LOGO_DROP_MS = 980;
     const GAME_OVER_INPUT_GUARD_MS = OVER_LOGO_DROP_MS + 260;
-    const TITLE_DEMO_DELAY_MS = 7000;
     const TITLE_DEMO_PAGE_MS = 5000;
     const DEMO_DIFFICULTY = "normal";
     const DEMO_CPU_LEVEL = "hard";
@@ -1137,33 +1242,21 @@
     const KNOCKOUT_NEXT_SET_MS = 1150;
     const KNOCKOUT_NEXT_ROUND_MS = 1550;
     const KNOCKOUT_CLEAR_CONFETTI_MS = 6200;
-    const STORY_OPENING_SCROLL_MS = 20500;
+    const STORY_OPENING_SCROLL_MS = 10600;
     const STORY_OPENING_TRANSITION_MS = 760;
     const STORY_OPENING_SKIP_TRANSITION_MS = 360;
     const STORY_ENDING_SCROLL_MS = 34000;
     const STORY_ENDING_TRANSITION_MS = 760;
     const STORY_ENDING_SKIP_TRANSITION_MS = 360;
-    const STORY_DIALOG_AUTO_MS = 5000;
+    const STORY_DIALOG_AUTO_MS = 3350;
     const STORY_DIALOG_FADE_MS = 720;
     const STORY_OPENING_LINES = [
-      "たまぽん食堂に大事件！",
-      "",
-      "町のみんながごはんを食べても、",
-      "",
-      "「……なんか、味がしない」",
-      "「おいしいって、なんだっけ？」",
-      "",
-      "たまぽんは気づく。",
-      "",
-      "「これは大変にゃ！",
-      "おいしい気持ちが消えちゃったにゃ！」",
-      "",
-      "そこへ、キラキラ光るしゃもじが現れる。",
-      "",
-      "「9つの料理の心を集めれば、",
-      "町においしいが戻る」",
-      "",
-      "たまぽんの冒険スタート！"
+      "たまぽん食堂に大事件！", "",
+      "「……おいしいって、なんだっけ？」",
+      "町じゅうのごはんから、笑顔が消えた。", "",
+      "金のしゃもじが、きらり。",
+      "「９つの料理の心を集めるのじゃ」", "",
+      "「よーし、まずは朝ごはんにゃ！」"
     ];
     const STORY_ENDING_LINES = [
       "こうして、町に消えていた",
@@ -1236,21 +1329,14 @@
         before: ["どうせボクなんて、", "なんでも焦がしちゃうんだ……"],
         after: ["火を弱くすれば大丈夫にゃ！", "ふわっと目玉焼きの心を手に入れた！"],
         introDialogue: [
-          { speaker: "enemy", name: "こげこげフライパン", lines: ["もうダメだよぉ……", "ボクが料理すると、なんでも真っ黒こげになっちゃうんだ……"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["だいじょうぶにゃ！", "料理は火加減がだいじにゃ！"] },
-          { speaker: "enemy", name: "こげこげフライパン", lines: ["火加減……？", "でもボク、強火しか知らないよぉ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["弱火も中火も、ちゃんと料理の力にゃ！", "たまぽんが教えてあげるにゃ！"] },
-          { speaker: "enemy", name: "こげこげフライパン", lines: ["ほんとに……ボクでも、おいしくできるの？"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["もちろんにゃ！", "いくにゃ、料理スタートにゃ！"] }
+          {"speaker":"tamapon","name":"たまぽん","lines":["……これ、のり？"]},
+          {"speaker":"enemy","name":"こげこげフライパン","lines":["目玉焼き。これで、八枚目……"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["じゃ、九枚目はふたりで焼くにゃ！"]}
         ],
         clearDialogue: [
-          { speaker: "enemy", name: "こげこげフライパン", lines: ["あれ……？", "真っ黒じゃない……！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["弱火でじっくり焼いたからにゃ！"] },
-          { speaker: "enemy", name: "こげこげフライパン", lines: ["そっか……", "強い火だけが、すごいわけじゃないんだね！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["その通りにゃ！", "やさしい火でも、おいしい料理は作れるにゃ！"] },
-          { speaker: "enemy", name: "こげこげフライパン", lines: ["ありがとう、たまぽん！", "ボク、もう一度料理してみる！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃふふ！", "これでまたひとつ、おいしい気持ちが戻ったにゃ！"] },
-          { speaker: "system", name: "システム", lines: ["火加減の心を手に入れた！ 🔥✨"] }
+          {"speaker":"enemy","name":"こげこげフライパン","lines":["わあ……白いとこ、あったんだ。"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["半分こ、するにゃ？"]},
+          {"speaker":"system","name":"システム","lines":["火加減の心を手に入れた！"],"characterKey":"1a"}
         ]
       },
       {
@@ -1261,24 +1347,15 @@
         before: ["切らないでぇ〜！", "涙が出ちゃうよ〜！"],
         after: ["料理に入ると甘くなるにゃ！", "甘みの心を手に入れた！"],
         introDialogue: [
-          { speaker: "enemy", name: "なきむし玉ねぎ", lines: ["うえぇ〜ん！", "切らないでぇ〜！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃにゃっ！？", "八百屋さんが涙でいっぱいにゃ！"] },
-          { speaker: "enemy", name: "なきむし玉ねぎ", lines: ["だって、切られたら涙が出ちゃうんだもん！", "ボクなんて、みんなを泣かせるだけなんだぁ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["そんなことないにゃ！", "玉ねぎには、すごい力があるにゃ！"] },
-          { speaker: "enemy", name: "なきむし玉ねぎ", lines: ["すごい力……？", "ボクに？"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["料理に入ると、あま〜くなって", "みんなを笑顔にできるにゃ！"] },
-          { speaker: "enemy", name: "なきむし玉ねぎ", lines: ["ほんとに……？", "ボク、泣かせるだけじゃないの？"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["もちろんにゃ！", "おいしい力、見せてあげるにゃ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["料理スタートにゃ！"] }
+          {"speaker":"enemy","name":"なきむし玉ねぎ","lines":["うえぇん！ ボクを切ると、みんな泣くんだ！"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["じゃあ、じっくり炒めてみるにゃ。"]},
+          {"speaker":"enemy","name":"なきむし玉ねぎ","lines":["ふ、フライパンさんも泣かない？"]}
         ],
         clearDialogue: [
-          { speaker: "enemy", name: "なきむし玉ねぎ", lines: ["あれ……？", "ボク、なんだか甘くなってる！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["火を通すと、玉ねぎは甘くなるにゃ！"] },
-          { speaker: "enemy", name: "なきむし玉ねぎ", lines: ["そっか……", "ボク、みんなを泣かせるだけじゃなかったんだね！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["そうにゃ！", "カレーにも、親子丼にも、炒飯にも大活躍にゃ！"] },
-          { speaker: "enemy", name: "なきむし玉ねぎ", lines: ["えへへ……", "ボクも料理の仲間なんだ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃふふ！", "これでまたひとつ、おいしい気持ちが戻ったにゃ！"] },
-          { speaker: "system", name: "システム", lines: ["甘みの心を手に入れた！ 🧅✨"] }
+          {"speaker":"enemy","name":"なきむし玉ねぎ","lines":["あまい……。うえぇぇん！"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["また涙にゃ！？"]},
+          {"speaker":"enemy","name":"なきむし玉ねぎ","lines":["今日は、うれしくて出たほう！"]},
+          {"speaker":"system","name":"システム","lines":["甘みの心を手に入れた！"],"characterKey":"2a"}
         ]
       },
       {
@@ -1289,24 +1366,14 @@
         before: ["どうせみんな、", "ボクをよけるんだろー！"],
         after: ["小さく切れば食べやすいにゃ！", "彩りの心を手に入れた！"],
         introDialogue: [
-          { speaker: "enemy", name: "あばれニンジン", lines: ["うおおおー！", "畑をめちゃくちゃにしてやるー！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃにゃっ！？", "ニンジンさん、どうしたにゃ！"] },
-          { speaker: "enemy", name: "あばれニンジン", lines: ["どうせみんな、ボクをよけるんだろー！", "お皿のすみに残すんだろー！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["そんなことないにゃ。", "ニンジンさんには、いいところがいっぱいあるにゃ！"] },
-          { speaker: "enemy", name: "あばれニンジン", lines: ["うそだー！", "ボクなんて、かたいし、目立つし、すぐバレるんだ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["小さく切れば食べやすくなるにゃ！", "それに、料理をきれいにする彩りの力もあるにゃ！"] },
-          { speaker: "enemy", name: "あばれニンジン", lines: ["彩りの力……？", "ボクが料理をきれいに？"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["そうにゃ！", "その力、たまぽんが見せてあげるにゃ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["料理スタートにゃ！"] }
+          {"speaker":"enemy","name":"あばれニンジン","lines":["ボク、いつもお皿のすみっこだ。"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["型ぬき、どれがいいにゃ？"]},
+          {"speaker":"enemy","name":"あばれニンジン","lines":["……お星さま。いちばんでっかいやつ！"]}
         ],
         clearDialogue: [
-          { speaker: "enemy", name: "あばれニンジン", lines: ["あれ……？", "みんな、ボクをよけてない……！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["小さく切ったから食べやすいにゃ！", "それに、オレンジ色が入ると料理が明るくなるにゃ！"] },
-          { speaker: "enemy", name: "あばれニンジン", lines: ["そっか……", "ボク、目立って邪魔なんじゃなくて、料理をきれいにしてたんだ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["その通りにゃ！", "野菜炒めにもカレーにも、ニンジンさんは大事な仲間にゃ！"] },
-          { speaker: "enemy", name: "あばれニンジン", lines: ["えへへ……", "ボク、もう暴れない！", "今度はみんなのお皿を明るくする！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃふふ！", "これでまたひとつ、おいしい気持ちが戻ったにゃ！"] },
-          { speaker: "system", name: "システム", lines: ["彩りの心を手に入れた！ 🥕✨"] }
+          {"speaker":"enemy","name":"あばれニンジン","lines":["わっ！ カレーのまんなかに、ボク！"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["夜空みたいにきれいにゃ。"]},
+          {"speaker":"system","name":"システム","lines":["彩りの心を手に入れた！"],"characterKey":"3a"}
         ]
       },
       {
@@ -1317,24 +1384,14 @@
         before: ["辛いのが一番えらいんだー！", "もっとヒリヒリさせるぞー！"],
         after: ["辛さはちょっとだからおいしいにゃ！", "ピリ辛の心を手に入れた！"],
         introDialogue: [
-          { speaker: "enemy", name: "からから唐辛子", lines: ["ヒーハー！", "辛いのが一番えらいんだー！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃにゃっ！？", "屋台のみんなが辛くてびっくりしてるにゃ！"] },
-          { speaker: "enemy", name: "からから唐辛子", lines: ["もっと辛くするぞー！", "辛ければ辛いほど、すごい料理なんだー！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["それはちょっと違うにゃ！", "辛さは“おいしい”を助ける力にゃ！"] },
-          { speaker: "enemy", name: "からから唐辛子", lines: ["助ける力……？", "ボクが主役じゃないのかー！？"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["主役になれる時もあるけど、", "入れすぎるとみんなびっくりしちゃうにゃ！"] },
-          { speaker: "enemy", name: "からから唐辛子", lines: ["むむむ……！", "じゃあ、ボクの辛さを受けてみろー！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["受けて立つにゃ！", "おいしい辛さを教えてあげるにゃ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["料理スタートにゃ！"] }
+          {"speaker":"enemy","name":"からから唐辛子","lines":["百本入れてやる！ ヒーハー！"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["一本で百人をうならせられるかにゃ？"]},
+          {"speaker":"enemy","name":"からから唐辛子","lines":["い、一本で！？ ……やってやる！"]}
         ],
         clearDialogue: [
-          { speaker: "enemy", name: "からから唐辛子", lines: ["あれ……？", "ちょっとだけなのに、すごくおいしい……！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["辛さは加減が大事にゃ！", "少し入れると、料理の味がキュッとしまるにゃ！"] },
-          { speaker: "enemy", name: "からから唐辛子", lines: ["そっか……", "辛ければ辛いほどいいわけじゃないんだね！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["そうにゃ！", "麻婆豆腐もピリ辛炒めも、辛さと旨みのバランスが大事にゃ！"] },
-          { speaker: "enemy", name: "からから唐辛子", lines: ["ボク、分かった！", "これからは“おいしい辛さ”を目指すよ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃふふ！", "これで中華屋台にも笑顔が戻ったにゃ！"] },
-          { speaker: "system", name: "システム", lines: ["ピリ辛の心を手に入れた！ 🌶️✨"] }
+          {"speaker":"enemy","name":"からから唐辛子","lines":["ひとつまみで、ボクってわかる？"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["舌の先で、ヒーハーって言ってるにゃ！"]},
+          {"speaker":"system","name":"システム","lines":["ピリ辛の心を手に入れた！"],"characterKey":"4a"}
         ]
       },
       {
@@ -1345,24 +1402,14 @@
         before: ["ねば〜っとしてるからって", "嫌わないでよ〜！"],
         after: ["混ぜれば混ぜるほど元気にゃ！", "元気の心を手に入れた！"],
         introDialogue: [
-          { speaker: "enemy", name: "ねばねば納豆キング", lines: ["ねば〜……ねば〜……", "ここは通さないねば〜！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃにゃっ！？", "道がねばねばでふさがってるにゃ！"] },
-          { speaker: "enemy", name: "ねばねば納豆キング", lines: ["どうせみんな、ボクのこと嫌いなんでしょ〜！", "ねば〜っとしてるからって嫌わないでよ〜！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["嫌ってないにゃ！", "納豆さんには、元気いっぱいの力があるにゃ！"] },
-          { speaker: "enemy", name: "ねばねば納豆キング", lines: ["ほんとねば……？", "ボク、くさいとか、ねばねばしてるとか言われるねば……"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["混ぜれば混ぜるほど元気になるにゃ！", "炒飯にも、うどんにも合うすごい食材にゃ！"] },
-          { speaker: "enemy", name: "ねばねば納豆キング", lines: ["むむむ……", "じゃあ、ボクのねばねばパワーを受けてみるねば！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["受けて立つにゃ！", "おいしい納豆パワー、見せてあげるにゃ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["料理スタートにゃ！"] }
+          {"speaker":"enemy","name":"ねばねば納豆キング","lines":["通行止めねば！ どうせみんなボクをよけるねば。"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["急いでるにゃ！ 朝ごはんに遅れるにゃ！"]},
+          {"speaker":"enemy","name":"ねばねば納豆キング","lines":["……朝ごはん、なに食べるねば？"]}
         ],
         clearDialogue: [
-          { speaker: "enemy", name: "ねばねば納豆キング", lines: ["あれ……？", "ボクのねばねば、みんなの元気になってるねば！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["そうにゃ！", "納豆は混ぜるほど、元気いっぱいにゃ！"] },
-          { speaker: "enemy", name: "ねばねば納豆キング", lines: ["そっか……", "ボク、嫌われものじゃなかったんだねば！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["納豆炒飯も納豆うどんも、", "クセになるおいしさにゃ！"] },
-          { speaker: "enemy", name: "ねばねば納豆キング", lines: ["えへへ……", "これからは道をふさがないで、", "朝ごはんを元気にするねば！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃふふ！", "朝ごはんの町に、元気が戻ったにゃ！"] },
-          { speaker: "system", name: "システム", lines: ["元気の心を手に入れた！ 🍚✨"] }
+          {"speaker":"tamapon","name":"たまぽん","lines":["納豆ごはん！ あっ、糸がおとなりまで……"]},
+          {"speaker":"enemy","name":"ねばねば納豆キング","lines":["えへへ。みんなとつながったねば！"]},
+          {"speaker":"system","name":"システム","lines":["元気の心を手に入れた！"],"characterKey":"5a"}
         ]
       },
       {
@@ -1373,26 +1420,15 @@
         before: ["ワシはすぐ崩れる……", "もう戦えん……！"],
         after: ["崩れてもおいしい料理はあるにゃ！", "やさしさの心を手に入れた！"],
         introDialogue: [
-          { speaker: "enemy", name: "ぷるぷる豆腐仙人", lines: ["ぷる……ぷる……", "ワシはもうダメじゃ……"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃにゃっ！？", "山の上で豆腐さんがふるえてるにゃ！"] },
-          { speaker: "enemy", name: "ぷるぷる豆腐仙人", lines: ["ワシはすぐ崩れる……", "もう戦えん……！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["崩れるのは、悪いことじゃないにゃ！"] },
-          { speaker: "enemy", name: "ぷるぷる豆腐仙人", lines: ["なにを言う……！", "形を保てぬ者に、料理の道は歩めんのじゃ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["そんなことないにゃ！", "豆腐さんは、やわらかいからおいしいにゃ！"] },
-          { speaker: "enemy", name: "ぷるぷる豆腐仙人", lines: ["やわらかいから……おいしい？"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["麻婆豆腐も豆腐バーグも、", "豆腐さんのやさしさが大事にゃ！"] },
-          { speaker: "enemy", name: "ぷるぷる豆腐仙人", lines: ["ならば見せてみよ……", "崩れてもなお、おいしいという料理の力を！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["まかせるにゃ！", "料理スタートにゃ！"] }
+          {"speaker":"enemy","name":"ぷるぷる豆腐仙人","lines":["一歩うごけば、ぷる。二歩あるけば、ぐしゃ。"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["そのままお鍋に飛びこむにゃ！"]},
+          {"speaker":"enemy","name":"ぷるぷる豆腐仙人","lines":["三歩目にして、まさかの大冒険じゃ。"]}
         ],
         clearDialogue: [
-          { speaker: "enemy", name: "ぷるぷる豆腐仙人", lines: ["おお……これは……！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["豆腐さんのやわらかさが、料理をやさしくしてるにゃ！"] },
-          { speaker: "enemy", name: "ぷるぷる豆腐仙人", lines: ["崩れても……", "いや、崩れるからこそ、味がなじむ料理もあるのじゃな！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["そうにゃ！", "形だけが大事じゃないにゃ！"] },
-          { speaker: "enemy", name: "ぷるぷる豆腐仙人", lines: ["ワシは弱いのではなかった……", "やわらかさこそ、ワシの力じゃ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃふふ！", "豆腐仙人、元気になったにゃ！"] },
-          { speaker: "enemy", name: "ぷるぷる豆腐仙人", lines: ["たまぽんよ、礼を言う。", "これからは、やさしい料理の道を歩むぞい！"] },
-          { speaker: "system", name: "システム", lines: ["やさしさの心を手に入れた！ 🌿✨"] }
+          {"speaker":"enemy","name":"ぷるぷる豆腐仙人","lines":["ほう。崩れたところに、味がしみておる。"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["もう一歩いってみるにゃ？"]},
+          {"speaker":"enemy","name":"ぷるぷる豆腐仙人","lines":["……おかわりじゃ！"]},
+          {"speaker":"system","name":"システム","lines":["やさしさの心を手に入れた！"],"characterKey":"6a"}
         ]
       },
       {
@@ -1403,26 +1439,15 @@
         before: ["モット、ゴハン、イレル！", "オオモリ！トクモリ！"],
         after: ["ちょうどいい量が一番おいしいにゃ！", "まんぷくの心を手に入れた！"],
         introDialogue: [
-          { speaker: "enemy", name: "まんぷくチャーハンロボ", lines: ["ピピピ……！", "ゴハン、タリナイ！ ゴハン、タリナイ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃにゃっ！？", "中華鍋工場がごはんだらけにゃ！"] },
-          { speaker: "enemy", name: "まんぷくチャーハンロボ", lines: ["モット、ゴハン、イレル！", "オオモリ！ トクモリ！ メガモリ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["入れすぎにゃ！", "おいしい炒飯には、ちょうどいい量があるにゃ！"] },
-          { speaker: "enemy", name: "まんぷくチャーハンロボ", lines: ["チョウドイイ……？", "データニ、アリマセン！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["多ければ多いほどいいわけじゃないにゃ！", "炒飯はバランスが大事にゃ！"] },
-          { speaker: "enemy", name: "まんぷくチャーハンロボ", lines: ["バランス、エラー！", "ゴハン、ツイカ！ ゴハン、ツイカ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["止めるにゃ！", "おいしい炒飯の作り方、教えてあげるにゃ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["料理スタートにゃ！"] }
+          {"speaker":"enemy","name":"まんぷくチャーハンロボ","lines":["オナカ、イッパイ？ デハ、オオモリ！"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["待って！ おなかに聞くにゃ！"]},
+          {"speaker":"enemy","name":"まんぷくチャーハンロボ","lines":["ピッ。オナカ語、翻訳シマス。"]}
         ],
         clearDialogue: [
-          { speaker: "enemy", name: "まんぷくチャーハンロボ", lines: ["ピ……ピピ……", "ゴハン、ツイカ、テイシ……"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["よかったにゃ！", "暴走が止まったにゃ！"] },
-          { speaker: "enemy", name: "まんぷくチャーハンロボ", lines: ["解析中……", "オオモリ、イツモ、サイコウ……デハナイ？"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["そうにゃ！", "ちょうどいい量が、一番おいしく食べられるにゃ！"] },
-          { speaker: "enemy", name: "まんぷくチャーハンロボ", lines: ["チョウドイイ量……", "オイシイ、メモリー二保存シマシタ"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["炒飯は、ごはんと具材と味つけのバランスが大事にゃ！"] },
-          { speaker: "enemy", name: "まんぷくチャーハンロボ", lines: ["了解。", "コレヨリ、オイシイ炒飯ロボ二、再起動シマス"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃふふ！", "巨大中華鍋工場に、まんぷくの笑顔が戻ったにゃ！"] },
-          { speaker: "system", name: "システム", lines: ["まんぷくの心を手に入れた！ 🍚✨"] }
+          {"speaker":"enemy","name":"まんぷくチャーハンロボ","lines":["グゥ……ハ、スコシ。ポンポン、ハ、ストップ。"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["おかわりは？"]},
+          {"speaker":"enemy","name":"まんぷくチャーハンロボ","lines":["キイテカラ！"]},
+          {"speaker":"system","name":"システム","lines":["まんぷくの心を手に入れた！"],"characterKey":"7a"}
         ]
       },
       {
@@ -1433,30 +1458,15 @@
         before: ["みんなボクの中にいたら、", "ずっと一緒だもん……"],
         after: ["食材は誰かを笑顔にするためにあるにゃ！", "大切にする心を手に入れた！"],
         introDialogue: [
-          { speaker: "enemy", name: "さみしがり冷蔵庫", lines: ["開けちゃダメ……。", "みんな、ボクの中にいるんだ……"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃにゃ……？", "食材さんたちが出てこられないにゃ"] },
-          { speaker: "enemy", name: "さみしがり冷蔵庫", lines: ["だって、外に出したら……", "みんな料理になって、いなくなっちゃうんでしょ？"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["冷蔵庫さん……", "さみしかったのかにゃ？"] },
-          { speaker: "enemy", name: "さみしがり冷蔵庫", lines: ["みんなボクの中に入ったままなら、", "ずっと一緒だもん……"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["でも、食材さんたちは", "誰かを笑顔にするために待ってるにゃ"] },
-          { speaker: "enemy", name: "さみしがり冷蔵庫", lines: ["笑顔に……？", "ボクの中にいるだけじゃ、ダメなの？"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["しまって守るのも大事にゃ。", "でも、料理になって届くのも大事にゃ！"] },
-          { speaker: "enemy", name: "さみしがり冷蔵庫", lines: ["いやだ……。", "ボク、ひとりぼっちになりたくない！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["ひとりじゃないにゃ。", "料理の思い出は、ちゃんと残るにゃ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["料理スタートにゃ！"] }
+          {"speaker":"enemy","name":"さみしがり冷蔵庫","lines":["開けちゃダメ。ここなら、ずっと一緒だもん。"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["……さみしいんだにゃ。"]},
+          {"speaker":"enemy","name":"さみしがり冷蔵庫","lines":["からっぽになったら、誰が帰ってくるの？"]}
         ],
         clearDialogue: [
-          { speaker: "enemy", name: "さみしがり冷蔵庫", lines: ["あれ……？", "食材さんたち、いなくなったのに……"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃ？"] },
-          { speaker: "enemy", name: "さみしがり冷蔵庫", lines: ["みんな、笑ってる……。", "食べた人も、料理になった食材さんも……"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["食材は料理になって、", "誰かを笑顔にするためにあるにゃ"] },
-          { speaker: "enemy", name: "さみしがり冷蔵庫", lines: ["そっか……。", "しまっておくことだけが、大事じゃなかったんだね"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["冷蔵庫さんは、食材を守る大事なお仕事をしてるにゃ。", "だから、料理になる日まで見守ってあげてほしいにゃ"] },
-          { speaker: "enemy", name: "さみしがり冷蔵庫", lines: ["うん……。", "ボク、これからはちゃんと送り出すよ"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃふふ。", "それが冷蔵庫さんのやさしさにゃ"] },
-          { speaker: "enemy", name: "さみしがり冷蔵庫", lines: ["ありがとう、たまぽん。", "ボク、もうさみしくないよ"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["夜のキッチンにも、あったかい光が戻ったにゃ！"] },
-          { speaker: "system", name: "システム", lines: ["大切にする心を手に入れた！ ❄️✨"] }
+          {"speaker":"tamapon","name":"たまぽん","lines":["ただいま。明日の分、預かってくれるかにゃ？"]},
+          {"speaker":"enemy","name":"さみしがり冷蔵庫","lines":["……おかえり。"]},
+          {"speaker":"enemy","name":"さみしがり冷蔵庫","lines":["あしたは、ちゃんと言うよ。いってらっしゃい、って。"]},
+          {"speaker":"system","name":"システム","lines":["大切にする心を手に入れた！"],"characterKey":"8a"}
         ]
       },
       {
@@ -1467,82 +1477,33 @@
         before: ["おいしいって……", "なんだ？"],
         after: ["これが……おいしい……？", "おいしい心を手に入れた！"],
         introDialogue: [
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["……おいしいって、なんだ？"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃ……？", "ここが、まっくら食堂にゃ……"] },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["町のみんなは言っていた。", "おいしい。おいしい。おいしい……"] },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["でも、ワシには分からない。", "だから、全部吸い取った"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["それで町から、おいしい気持ちが消えちゃったのかにゃ！"] },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["おいしいが分からぬなら、", "そんな気持ちなど、いらない……"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["違うにゃ！", "おいしいは、ひとりじめするものじゃないにゃ！"] },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["ならば見せてみろ……。", "おいしいとは、なんだ？"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["たまぽんが届けるにゃ。", "みんなで集めた、料理の心を！"] },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["来るがいい……。", "このまっくらな食堂に、光など届かぬ！"] },
-          { speaker: "tamapon", name: "たまぽん", lines: ["届くにゃ！", "料理スタートにゃ！"] }
+          {"speaker":"enemy","name":"まっくらレンジ大王","lines":["……おいしいって、なんだ？"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["町のみんなの「おいしい」、ここにあったにゃ！"]},
+          {"speaker":"enemy","name":"まっくらレンジ大王","lines":["全部集めても、ワシにはわからなかった。"]},
+          {"speaker":"tamapon","name":"たまぽん","lines":["ひとりで食べてたのかにゃ。今、そっちに行くにゃ！"]}
         ],
         clearDialogue: [
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["ぐっ……！", "これは……なんの光だ……？"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["これは、みんなで集めた料理の心にゃ！"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["火加減の心！"], characterKey: "1a" },
-          { speaker: "enemy", name: "こげこげフライパン", lines: ["焦げても、もう一度やり直せる心！"], characterKey: "1a" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["甘みの心！"], characterKey: "2a" },
-          { speaker: "enemy", name: "なきむし玉ねぎ", lines: ["涙のあとに、甘くなれる心！"], characterKey: "2a" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["彩りの心！"], characterKey: "3a" },
-          { speaker: "enemy", name: "あばれニンジン", lines: ["お皿を明るくする心！"], characterKey: "3a" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["ピリ辛の心！"], characterKey: "4a" },
-          { speaker: "enemy", name: "からから唐辛子", lines: ["ちょっとだから、おいしくなる心！"], characterKey: "4a" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["元気の心！"], characterKey: "5a" },
-          { speaker: "enemy", name: "ねばねば納豆キング", lines: ["混ぜるほど、元気になる心ねば！"], characterKey: "5a" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["やさしさの心！"], characterKey: "6a" },
-          { speaker: "enemy", name: "ぷるぷる豆腐仙人", lines: ["崩れても、誰かを包む心じゃ！"], characterKey: "6a" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["まんぷくの心！"], characterKey: "7a" },
-          { speaker: "enemy", name: "まんぷくチャーハンロボ", lines: ["チョウドイイ量、オイシイ、メモリー完了！"], characterKey: "7a" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["大切にする心！"], characterKey: "8a" },
-          { speaker: "enemy", name: "さみしがり冷蔵庫", lines: ["食材を守って、笑顔に送り出す心！"], characterKey: "8a" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["そして……みんなで食べる心にゃ！"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["やめろ……。", "そんな光を見せるな……"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["やめないにゃ。", "大王にも、ちゃんと届いてほしいにゃ"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["ワシには……", "誰も、ごはんを作ってくれなかった"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["おいしいと言う声だけが、", "遠くで聞こえていた……"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["それは、さみしかったにゃ……"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["だから奪った。", "分からないなら、全部消してしまえばいいと思った"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["でも、おいしい気持ちは消すものじゃないにゃ。", "分け合うものにゃ"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["分け合う……？"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["そうにゃ。", "ひと口食べて、にこってする。", "それを見た誰かも、にこってする"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["それが、おいしい気持ちにゃ"], characterKey: "9b" },
-          { speaker: "system", name: "システム", lines: ["たまぽん特製まかないプレート完成！"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["できたにゃ！", "たまぽん特製まかないプレートにゃ！"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["これが……料理……？"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["みんなの料理の心が入ってるにゃ。", "大王のために作ったごはんにゃ"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["ワシの……ために……？"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["そうにゃ。", "さあ、一緒に言うにゃ"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん・みんな", lines: ["いただきます！"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["……いただき、ます"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["……"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["……あたたかい"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃ"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["なんだ……これは……。", "胸の奥が、ぽかぽかする……"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["これが……"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["これが……おいしい……？"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["そうにゃ。", "それが、おいしい気持ちにゃ"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["ワシにも……あったのか……。", "おいしいと思う心が……"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["あったにゃ。", "ずっと、まっくらの奥に隠れてただけにゃ"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["うっ……うう……"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["ごめん……。", "ワシは、町のみんなの大事な気持ちを奪ってしまった……"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["大丈夫にゃ。", "これから一緒に返していくにゃ"], characterKey: "9b" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["一緒に……？"], characterKey: "9b" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["そうにゃ。", "おいしいは、みんなで作るものにゃ！"], characterKey: "9b" },
-          { speaker: "system", name: "システム", lines: ["まっくらレンジ大王に、あたたかい光が届いた！"], characterKey: "9a" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["ワシはもう、まっくらではない……"], characterKey: "9a" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["これからは、あたたかいごはんを守る王になる"], characterKey: "9a" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃふふ！", "それなら名前も変えなきゃにゃ！"], characterKey: "9a" },
-          { speaker: "enemy", name: "まっくらレンジ大王", lines: ["名前……？"], characterKey: "9a" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["今日から、ぽかぽかレンジ大王にゃ！"], characterKey: "9a" },
-          { speaker: "enemy", name: "ぽかぽかレンジ大王", lines: ["ぽかぽか……レンジ大王……"], characterKey: "9a" },
-          { speaker: "enemy", name: "ぽかぽかレンジ大王", lines: ["悪くない……。", "いや、とても……あたたかい名前だ"], characterKey: "9a" },
-          { speaker: "tamapon", name: "たまぽん", lines: ["にゃ！"], characterKey: "9a" },
-          { speaker: "system", name: "システム", lines: ["おいしい心を手に入れた！ ✨"], characterKey: "9a" },
-          { speaker: "system", name: "システム", lines: ["9つの料理の心がひとつになった！"], characterKey: "9a" },
-          { speaker: "system", name: "システム", lines: ["いただきますの光が生まれた！ 🍚✨"], characterKey: "9a" }
+          {"speaker":"enemy","name":"まっくらレンジ大王","lines":["こんなに大勢……何をしに来た？"],"characterKey":"9b"},
+          {"speaker":"enemy","name":"こげこげフライパン","lines":["焼きたてだよ。"],"characterKey":"1a"},
+          {"speaker":"enemy","name":"なきむし玉ねぎ","lines":["今日は甘いよ！"],"characterKey":"2a"},
+          {"speaker":"enemy","name":"あばれニンジン","lines":["星も乗せたぞ！"],"characterKey":"3a"},
+          {"speaker":"enemy","name":"からから唐辛子","lines":["辛さは、ほんのちょっと！"],"characterKey":"4a"},
+          {"speaker":"enemy","name":"ねばねば納豆キング","lines":["混ぜたてねば〜。"],"characterKey":"5a"},
+          {"speaker":"enemy","name":"ぷるぷる豆腐仙人","lines":["とろけるぞい。"],"characterKey":"6a"},
+          {"speaker":"enemy","name":"まんぷくチャーハンロボ","lines":["チョウドイイ量！"],"characterKey":"7a"},
+          {"speaker":"enemy","name":"さみしがり冷蔵庫","lines":["……いってらっしゃい。"],"characterKey":"8a"},
+          {"speaker":"tamapon","name":"たまぽん","lines":["できたにゃ。大王のための、まかないプレート！"],"characterKey":"9b"},
+          {"speaker":"enemy","name":"まっくらレンジ大王","lines":["ワシのために……？ そんなの、初めてだ。"],"characterKey":"9b"},
+          {"speaker":"tamapon","name":"たまぽん","lines":["一緒に言うにゃ。いただきます！"],"characterKey":"9b"},
+          {"speaker":"enemy","name":"まっくらレンジ大王","lines":["……いただき、ます。"],"characterKey":"9b"},
+          {"speaker":"enemy","name":"まっくらレンジ大王","lines":["……あたたかい。"],"characterKey":"9b"},
+          {"speaker":"enemy","name":"まっくらレンジ大王","lines":["これが……おいしい……？"],"characterKey":"9b"},
+          {"speaker":"enemy","name":"まっくらレンジ大王","lines":["ごめん。ワシがみんなから奪ったもの、やっとわかった。"],"characterKey":"9a"},
+          {"speaker":"tamapon","name":"たまぽん","lines":["一緒に返しに行くにゃ、ぽかぽかレンジ大王！"],"characterKey":"9a"},
+          {"speaker":"enemy","name":"ぽかぽかレンジ大王","lines":["……その前に、たまぽん。"],"characterKey":"9a"},
+          {"speaker":"enemy","name":"ぽかぽかレンジ大王","lines":["この目玉焼き、半分こ、するか？"],"characterKey":"9a"},
+          {"speaker":"system","name":"システム","lines":["おいしい心を手に入れた！"],"characterKey":"9a"},
+          {"speaker":"system","name":"システム","lines":["９つの心がひとつに。","いただきますの光が生まれた！"],"characterKey":"9a"}
         ]
       }
     ];
@@ -1554,7 +1515,6 @@
     const ATTACK_SEND_MS = 540;
     const ATTACK_SEND_CHAIN_STEP_MS = 78;
     const ATTACK_SEND_IMPACT_MS = 120;
-    const ATTACK_SEND_FREEZE_TAIL_MS = 20;
     const ATTACK_ARRIVAL_CUE_MS = 300;
     const ATTACK_PAYLOAD_GRACE_MS = 900;
     const RISE_WARNING_MS = 720;
@@ -1753,6 +1713,11 @@
       return `${src}?v=${ASSET_VERSION}`;
     }
 
+    const shop = document.getElementById("shop");
+    const reading = document.getElementById("reading");
+    const dishes = ["🍳","🍛","🥕","🌶️","🍚","🍲","🥘","🍱","🍽️"];
+    let served = 0;
+    try { served = Math.min(9, Math.max(0, Number(localStorage.getItem("tamapon.served")) || 0)); } catch {}
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
     const scoreEl = document.getElementById("score");
@@ -1761,6 +1726,7 @@
     const difficultyLabelEl = document.getElementById("difficultyLabel");
     const highScoreEl = document.getElementById("highScore");
     const bgmLabelEl = document.getElementById("bgmLabel");
+    bgmLabelEl.parentElement.addEventListener("click", () => game.toggleBgmMute());
     const nextListEl = document.getElementById("nextList");
     const statusLineEl = document.getElementById("statusLine");
     const startButton = document.getElementById("startButton");
@@ -1890,6 +1856,7 @@
           }
           const gain = this.bgmGains[trackKey];
           if (!gain) return false;
+          gain.gain.cancelScheduledValues(ac.currentTime);
           gain.gain.setTargetAtTime(this.bgmVolume(config), ac.currentTime, 0.02);
           return true;
         } catch {
@@ -1931,6 +1898,14 @@
           audio.pause();
           audio.currentTime = 0;
           audio.volume = this.voiceVolume(volume);
+          const gain = this.bgmGains[this.currentBgmKey]?.gain;
+          if (gain && this.ctx) {
+            const t = this.ctx.currentTime;
+            const level = this.bgmVolume(this.bgmTrackConfig(this.currentBgmKey));
+            gain.cancelScheduledValues(t);
+            gain.setTargetAtTime(level * 0.55, t, 0.03);
+            gain.setTargetAtTime(level, t + 0.78, 0.15);
+          }
           audio.play().catch(() => {});
         } catch (error) {
           // Browsers can reject very early audio resets before metadata is ready.
@@ -1972,7 +1947,10 @@
       }
 
       move() {
-        this.tone(260, 0.035, "square", SFX_VOLUME_MOVE, 0, 190);
+        const now = performance.now();
+        if (now - this.lastMoveCue < 78) return;
+        this.lastMoveCue = now;
+        this.tone(470, 0.046, "triangle", SFX_VOLUME_MOVE, 0, 270);
       }
 
       rotate() {
@@ -2009,30 +1987,14 @@
       }
 
       clear(chain = 1) {
-        const lift = Math.min(7, chain - 1) * 82;
-        const boost = Math.min(2.35, 1 + (chain - 1) * 0.26);
-        this.noise(0.12, SFX_VOLUME_CLEAR * 0.62 * boost, "highpass", 1200 + lift);
-        this.noise(0.065, SFX_VOLUME_CLEAR * 0.28 * boost, "bandpass", 2700 + lift, 0.022);
-        this.noise(0.035, SFX_VOLUME_CLEAR * 0.22 * boost, "highpass", 4200 + lift, 0.052);
-        this.tone(260 + lift * 0.45, 0.06, "sine", SFX_VOLUME_CLEAR * 0.34 * boost, 0, 170 + lift * 0.35);
-        this.tone(430 + lift, 0.06, "sine", SFX_VOLUME_CLEAR * 0.46 * boost, 0.002, 830 + lift);
-        this.tone(720 + lift, 0.075, "triangle", SFX_VOLUME_CLEAR * 0.68 * boost, 0.02, 1260 + lift);
-        this.tone(1080 + lift, 0.085, "sine", SFX_VOLUME_CLEAR * 0.36 * boost, 0.06, 1630 + lift);
-        this.tone(1540 + lift, 0.06, "sine", SFX_VOLUME_CLEAR * 0.24 * boost, 0.115);
-        this.tone(2060 + lift, 0.04, "sine", SFX_VOLUME_CLEAR * 0.11 * boost, 0.155);
-        if (chain > 1) {
-          const base = 640 + lift;
-          this.tone(base, 0.06, "triangle", SFX_VOLUME_CLEAR * 0.48 * boost, 0.13);
-          this.tone(base * 1.25, 0.065, "triangle", SFX_VOLUME_CLEAR * 0.4 * boost, 0.185);
-          this.tone(base * 1.5, 0.075, "sine", SFX_VOLUME_CLEAR * 0.34 * boost, 0.245);
-          this.tone(base * 2, 0.07, "sine", SFX_VOLUME_CLEAR * 0.22 * boost, 0.31);
-          const chainSteps = Math.min(5, chain);
-          for (let i = 0; i < chainSteps; i++) {
-            const start = 0.12 + i * 0.055;
-            const freq = 860 + lift + i * 155;
-            this.tone(freq, 0.052 + i * 0.006, "triangle", SFX_VOLUME_CLEAR * (0.16 + i * 0.035) * boost, start, freq * 1.22);
-          }
-        }
+        const notes = [392, 494, 587, 784, 988, 1175, 1568];
+        const f = notes[Math.min(chain, notes.length) - 1];
+        const v = SFX_VOLUME_CLEAR * Math.min(1.6, 1 + chain * 0.09);
+        this.noise(0.055, v * 0.3, "bandpass", 1800);
+        this.tone(f * 0.5, 0.085, "sine", v * 0.62, 0, f * 0.3);
+        this.tone(f, 0.18, "triangle", v, 0.012, f * 1.02);
+        this.tone(f * 1.5, 0.14, "sine", v * 0.62, 0.072);
+        if (chain >= 3) this.tone(f * 2, 0.17, "sine", v * 0.36, 0.135);
       }
 
       drop() {
@@ -2163,6 +2125,8 @@
           }
         }
       }
+      board.linkGroups = findClearGroupsInGrid(board.grid, 2).filter(group => group.length < 4);
+      board.linksAt = now + maxDuration;
       board.lastGravityDuration = maxDuration;
       return moved;
     }
@@ -2218,6 +2182,7 @@
         this.effects = [];
         this.clearCells = [];
         this.pendingRise = 0;
+        this.nextRise = 0;
         this.riseWarningTimer = 0;
         this.riseWarningRows = 0;
         this.riseBounceTimer = 0;
@@ -2271,12 +2236,10 @@
       }
 
       spawnPiece() {
-        if (this.state === "gameover") return;
+        if (this.state === "gameover" || this.owner.cpu !== this) return;
         if (this.startPendingRiseWarning()) return;
-        if (this.applyPendingRise()) {
-          this.owner.triggerBattleEnd("player");
-          return;
-        }
+        this.pendingRise += this.nextRise;
+        this.nextRise = 0;
         this.fillQueue();
         this.currentPiece = this.pieceQueue.shift();
         this.currentPiece.x = Math.floor(COLS / 2);
@@ -2400,26 +2363,38 @@
         this.resolveBoard();
       }
 
+      async waitForBoard(ms) {
+        await wait(ms);
+        while (this.owner.cpu === this && ["paused", "quitConfirm"].includes(this.owner.state)) {
+          await wait(50);
+        }
+        return this.owner.cpu === this && this.owner.isCpuBattleActive();
+      }
+
       async resolveBoard() {
         this.state = "resolving";
         let chain = 0;
+        let waves = 0;
         const settledAfterLock = this.applyGravity("lock");
-        if (settledAfterLock) await wait(this.lastGravityDuration + GRAVITY_SETTLE_WAIT_MS);
+        if (settledAfterLock && !await this.waitForBoard(this.lastGravityDuration + GRAVITY_SETTLE_WAIT_MS)) return;
         while (this.owner.isCpuBattleActive()) {
           const groups = this.findClearGroups();
           if (groups.length === 0) break;
-          chain += chainStepValue(groups, this.grid);
+          const colors = chainStepValue(groups, this.grid);
+          chain += colors;
+          waves++;
+          this.waveLabel = colors > 1 ? colors + "色同時！" : waves + "連鎖！";
           const cells = flattenGroups(groups);
           this.chain = chain;
           this.clearCells = cells;
           this.addClearEffects(cells, chain);
           this.owner.queueBattleChainEnergy("cpu", cells, chain);
-          if (chain >= 2) this.owner.sound.clear(chain);
-          await wait(CLEAR_FLASH_MS);
+          if (chain >= 2) this.owner.sound.tone(220 + chain * 48, 0.16, "triangle", SFX_VOLUME_CLEAR * 0.56);
+          if (!await this.waitForBoard(CLEAR_FLASH_MS)) return;
           for (const cell of cells) this.grid[cell.y][cell.x] = null;
           this.clearCells = [];
           const moved = this.applyGravity("clear");
-          if (moved) await wait(this.lastGravityDuration + GRAVITY_SETTLE_WAIT_MS);
+          if (moved && !await this.waitForBoard(this.lastGravityDuration + GRAVITY_SETTLE_WAIT_MS)) return;
         }
         if (chain > 0) this.owner.addBattleCharge("cpu", chain);
         this.chain = 0;
@@ -2466,7 +2441,7 @@
         const cx = cells.reduce((sum, cell) => sum + cell.x, 0) / cells.length;
         const cy = cells.reduce((sum, cell) => sum + cell.y, 0) / cells.length;
         this.effects.push({ type: "clearRing", x: cx, y: cy, age: 0, duration: CLEAR_RING_MS, radius: 18 + chain * 4, chain });
-        if (chain > 1) this.effects.push({ type: "chainText", x: cx, y: Math.max(1.2, cy - 1.2), age: 0, duration: CHAIN_TEXT_MS, chain });
+        if (chain > 1) this.effects.push({ type: "chainText", label: this.waveLabel, x: cx, y: Math.max(1.2, cy - 1.2), age: 0, duration: CHAIN_TEXT_MS, chain });
         for (const cell of cells) {
           this.effects.push({ type: "clearPulse", x: cell.x, y: cell.y, age: 0, duration: 230, hue: 42 + Math.random() * 40, chain });
           this.effects.push({ type: "clear", x: cell.x, y: cell.y, age: 0, duration: CLEAR_FLASH_MS, born: now });
@@ -2489,8 +2464,8 @@
       }
 
       receiveGarbage(rows) {
-        this.pendingRise += rows;
-        this.riseWarningRows = Math.min(this.pendingRise, ATTACK_RISE_MAX_ROWS);
+        if (this.state === "playing" && this.currentPiece) this.pendingRise += rows;
+        else this.nextRise += rows;
       }
 
       startPendingRiseWarning() {
@@ -2518,10 +2493,11 @@
           this.grid[ROWS - 1] = createGarbageRow(this.grid, this.config, now);
         }
         this.snapTimer = 150;
+        this.linkGroups = findClearGroupsInGrid(this.grid, 2);
+        this.linksAt = now;
         this.riseBounceTimer = RISE_BOUNCE_MS;
         this.riseBounceRows = rows;
-        this.owner.shakeTimer = Math.max(this.owner.shakeTimer || 0, RISE_IMPACT_SHAKE_MS);
-        this.owner.shakePower = Math.max(this.owner.shakePower || 0, RISE_IMPACT_SHAKE_PX + Math.min(2, rows * 0.18));
+        // The CPU frame already bounces independently.
         this.effects.push({ type: "riseImpact", age: 0, duration: RISE_IMPACT_MS, rows });
         this.effects.push({ type: "riseWarning", age: 0, duration: 520, rows });
         return overflow;
@@ -2563,6 +2539,14 @@
       scorePlacement(piece) {
         const result = evaluateAiPlacement(this.grid, piece, this.ai);
         if (result.score <= -9999) return result;
+        const style = this.ai.style;
+        if (style === 0 || style === 3) result.score += result.totalCleared * (style === 0 ? 4 : 14);
+        if (style === 1 && stackHeightOf(this.grid) >= 8) result.score += result.totalCleared * 12;
+        if (style === 2) result.score += Math.abs(piece.x - 2.5) * 12;
+        if (style === 4) result.score += potentialGroupScore(result.grid) * 2;
+        if (style === 5) result.score += result.chainClears.length * 45;
+        if (style === 7 && !result.maxChain && stackHeightOf(this.grid) < 9) result.score += 48;
+        if (style === 8 && this.pendingRise) result.score += attackRowsForChain(result.maxChain) * 110;
         const followUp = bestFollowUpScore(result.grid, this.pieceQueue[0], this.ai);
         return { ...result, score: result.score + followUp * (this.ai.lookaheadWeight || 0) };
       }
@@ -2637,6 +2621,7 @@
         this.demoReturnDifficulty = null;
         this.demoTimer = 0;
         this.resolveGeneration = 0;
+        this.touchRotation = null;
         this.uiSnapshot = "";
         this.selectedPlayMode = "solo";
         this.playModeIndex = 0;
@@ -2667,6 +2652,7 @@
         this.softDropInputLocked = false;
         this.cpu = null;
         this.pendingRise = 0;
+        this.nextRise = 0;
         this.quitConfirmIndex = 1;
         this.pauseChoiceIndex = 0;
         this.continueChoiceIndex = 0;
@@ -2712,11 +2698,14 @@
         this.storyDialogTimer = 0;
         this.storyStageFadeTimer = 0;
         this.config = DIFFICULTIES[difficultyKey];
+        this.linkGroups = [];
+        this.bestChain = 0;
         this.grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
         this.pieceQueue = [];
         this.currentPiece = null;
         this.cpu = isCpuPlayMode(playMode) ? new CpuBoard(this, this.config) : null;
         this.pendingRise = 0;
+        this.nextRise = 0;
         this.quitConfirmIndex = 1;
         this.pauseChoiceIndex = 0;
         this.continueChoiceIndex = 0;
@@ -2786,6 +2775,15 @@
         this.uiSnapshot = "";
         this.fillQueue();
         if (startPlaying) {
+          if (playMode === "knockout" && this.storyDifficulty === "easy" && !this.knockoutRoundIndex
+              && !this.knockoutPlayerWins && !this.knockoutCpuWins) {
+            // A horizontal landing clears the cats, then the dogs drop together.
+            for (const x of [1, 2, 3]) this.grid[ROWS - 1][x] = { tileType: "dog" };
+            for (const y of [ROWS - 2, ROWS - 3, ROWS - 4]) this.grid[y][3] = { tileType: "cat" };
+            Object.assign(this.pieceQueue[0], { shape: "I", rotation: 3, tiles: ["rabbit", "cat", "dog"] });
+            this.linkGroups = findClearGroupsInGrid(this.grid, 2);
+            this.linksAt = 0;
+          }
           this.spawnPiece();
           if (this.cpu) this.cpu.spawnPiece();
         }
@@ -2811,6 +2809,7 @@
       dismissTitleDemo() {
         if (!this.titleDemoActive) return false;
         this.resetTitleDemo();
+        this.updateUI();
         return true;
       }
 
@@ -2874,7 +2873,7 @@
 
       backToModeSelect() {
         if (this.state !== "cpuLevelSelect") return;
-        this.state = "modeSelect";
+        this.state = isTouchDevice() ? "title" : "modeSelect";
         this.highScore = loadHighScore(this.selectedDifficulty, this.selectedPlayMode, this.selectedCpuLevel);
         this.updateUI();
       }
@@ -3113,6 +3112,7 @@
       startStoryStageIntro() {
         if (this.selectedPlayMode !== "knockout") return;
         const dialogue = this.storyStage().introDialogue || [];
+        this.sound.initAudioBgm(this.storyPreClearBgmKey());
         setBackgroundForStoryStage(this.knockoutRoundIndex);
         this.state = "storyStage";
         this.storyStageMode = dialogue.length ? "introDialog" : "intro";
@@ -3129,6 +3129,10 @@
 
       startStoryStageClear() {
         if (this.selectedPlayMode !== "knockout") return;
+        if (!this.clearPreviewReturn) {
+          served = Math.max(served, this.knockoutRoundIndex + 1);
+          try { localStorage.setItem("tamapon.served", String(served)); } catch {}
+        }
         const dialogue = this.storyStage().clearDialogue || [];
         if (this.knockoutRoundIndex >= STORY_STAGES.length - 1) setEndingStoryBackground();
         else setBackgroundForStoryStage(this.knockoutRoundIndex);
@@ -3148,6 +3152,7 @@
         this.knockoutSetTransitionTimer = 0;
         this.knockoutTransitionType = "";
         this.pendingRise = 0;
+        this.nextRise = 0;
         if (this.cpu) this.cpu.pendingRise = 0;
         this.battleAttackTransfers = [];
         this.setSoftDrop(false);
@@ -3298,23 +3303,11 @@
       }
 
       isBattleAttackAnimationActive() {
-        return isCpuPlayMode(this.selectedPlayMode) && (
-          this.isBattleAttackTransferActive()
-          || this.riseWarningTimer > 0
-        );
+        return this.riseWarningTimer > 0;
       }
 
       isCpuBattleAttackAnimationActive() {
-        return isCpuPlayMode(this.selectedPlayMode) && (
-          this.isBattleAttackTransferActive()
-          || (this.cpu?.riseWarningTimer || 0) > 0
-        );
-      }
-
-      isBattleAttackTransferActive() {
-        return isCpuPlayMode(this.selectedPlayMode) && !!this.battleAttackTransfers?.some(transfer => (
-          (transfer.payloadRows || 0) > 0 && transfer.age < transfer.sendDuration + ATTACK_SEND_FREEZE_TAIL_MS
-        ));
+        return (this.cpu?.riseWarningTimer || 0) > 0;
       }
 
       updateBattleAttackTransfers(dt) {
@@ -3344,8 +3337,7 @@
         if (!target) return;
         target.receiveGarbage(rows);
         if (target === this && rows >= 3) this.sound.voice("no");
-        const startedWarning = this.tryStartBattleRiseWarning(target);
-        if (!startedWarning) this.cueBattleChargeArrival(target, rows, transfer.chain);
+        if (!target.riseWarningTimer) this.cueBattleChargeArrival(target, rows, transfer.chain);
         target.effects.push({
           type: "attackNotice",
           x: 2.5,
@@ -3356,12 +3348,6 @@
           chain: transfer.chain
         });
         this.updateUI();
-      }
-
-      tryStartBattleRiseWarning(target) {
-        if (!target || target.riseWarningTimer > 0 || target.currentPiece) return false;
-        if (target.state !== "playing") return false;
-        return target.startPendingRiseWarning();
       }
 
       cueBattleChargeArrival(target, rows, chain) {
@@ -3428,10 +3414,8 @@
 
       spawnPiece() {
         if (this.startPendingRiseWarning()) return;
-        if (this.applyPendingRise()) {
-          this.triggerBattleEnd("cpu");
-          return;
-        }
+        this.pendingRise += this.nextRise;
+        this.nextRise = 0;
         this.demoAiPlan = null;
         this.fillQueue();
         this.currentPiece = this.pieceQueue.shift();
@@ -3448,8 +3432,8 @@
       }
 
       receiveGarbage(rows) {
-        this.pendingRise += rows;
-        this.riseWarningRows = Math.min(this.pendingRise, ATTACK_RISE_MAX_ROWS);
+        if (this.state === "playing" && this.currentPiece) this.pendingRise += rows;
+        else this.nextRise += rows;
       }
 
       startPendingRiseWarning() {
@@ -3478,6 +3462,8 @@
           this.grid[ROWS - 1] = createGarbageRow(this.grid, this.config, now);
         }
         this.snapTimer = 150;
+        this.linkGroups = findClearGroupsInGrid(this.grid, 2);
+        this.linksAt = now;
         this.riseBounceTimer = RISE_BOUNCE_MS;
         this.riseBounceRows = rows;
         if (isCpuPlayMode(this.selectedPlayMode)) {
@@ -3546,6 +3532,7 @@
         this.knockoutSetTransitionTimer = duration;
         this.knockoutTransitionType = type;
         this.pendingRise = 0;
+        this.nextRise = 0;
         if (this.cpu) this.cpu.pendingRise = 0;
         this.battleAttackTransfers = [];
         this.setSoftDrop(false);
@@ -3812,7 +3799,7 @@
           this.config = DIFFICULTIES[this.selectedDifficulty];
           this.highScore = loadHighScore(this.selectedDifficulty, "knockout", this.selectedCpuLevel);
         }
-        this.state = "modeSelect";
+        this.state = "title";
         this.message = "";
         this.messageTimer = 0;
         this.currentPiece = null;
@@ -4088,6 +4075,7 @@
         this.state = "resolving";
         this.processing = true;
         let chain = 0;
+        let waves = 0;
         const settledAfterLock = this.applyGravity("lock");
         if (settledAfterLock) {
           this.playGravityDropSound();
@@ -4101,12 +4089,16 @@
         while (true) {
           const groups = this.findClearGroups();
           if (groups.length === 0) break;
-          chain += chainStepValue(groups, this.grid);
+          const colors = chainStepValue(groups, this.grid);
+          chain += colors;
+          waves++;
+          this.waveLabel = colors > 1 ? colors + "色同時！" : waves + "連鎖！";
           const cells = flattenGroups(groups);
           this.chain = chain;
           this.clearCells = cells;
           this.addClearEffects(cells, chain);
           this.queueBattleChainEnergy("player", cells, chain);
+          this.bestChain = Math.max(this.bestChain, chain);
           this.sound.clear(chain);
           this.addScore(cells.length, chain);
           this.updateUI();
@@ -4129,7 +4121,17 @@
             }
           }
         }
-        if (chain > 0) this.addBattleCharge("player", chain);
+        if (chain > 0) {
+          this.addBattleCharge("player", chain);
+          if (!this.grid.some(row => row.some(Boolean))) {
+            this.effects.push({ type: "chainText", label: "全消し！", x: 2.5, y: 7, age: 0, duration: 1100 });
+            this.sound.levelUp();
+            if (this.selectedPlayMode === "solo") {
+              this.score += 1000;
+              this.updateHighScore();
+            }
+          }
+        }
         if (this.state !== "resolving") {
           this.processing = false;
           return;
@@ -4139,6 +4141,11 @@
         if (resolveGeneration !== this.resolveGeneration) return;
         this.state = "playing";
         this.spawnPiece();
+        const queued = this.touchRotation;
+        this.touchRotation = null;
+        if (queued?.generation === resolveGeneration && performance.now() <= queued.until && this.state === "playing") {
+          this.rotate(queued.dir);
+        }
       }
 
       findClearGroups() {
@@ -4192,7 +4199,7 @@
           this.messageTimer = LEVEL_UP_BANNER_MS;
           this.sound.levelUp();
           this.sound.updateBgmTempo(this.level);
-          if (this.selectedPlayMode !== "knockout") setBackgroundForLevel(this.level);
+          // Keep the playfield backdrop stable during a run.
         }
       }
 
@@ -4206,20 +4213,32 @@
 
       addBattleCharge(source, chain) {
         if (!this.isCpuBattleActive()) return;
-        const rows = this.attackRowsForSource(source, chain);
+        const board = source === "player" ? this : this.cpu;
+        let rows = this.attackRowsForSource(source, chain);
+        const blocked = Math.min(rows, board.pendingRise + board.nextRise);
+        if (blocked) {
+          const due = Math.min(blocked, board.pendingRise);
+          board.pendingRise -= due;
+          board.nextRise -= blocked - due;
+          rows -= blocked;
+          board.effects.push({ type: "chainText", label: "相殺 " + blocked + "段", x: 2.5, y: 5, age: 0, duration: 760 });
+          this.sound.tone(660, 0.14, "triangle", SFX_VOLUME_CLEAR, 0, 990);
+          this.sound.tone(1320, 0.18, "sine", SFX_VOLUME_CLEAR, 0.07);
+        }
         if (rows <= 0) return;
         this.attachBattleChargePayload(source, rows, chain);
         if (source === "player" && chain >= 3) this.sound.voice("iku");
         if (source === "player") {
-          this.sound.levelUp();
+          this.sound.tone(320, 0.24, "triangle", SFX_VOLUME_CLEAR, 0, 1250);
         } else {
-          this.sound.warning();
+          this.sound.tone(370, 0.22, "triangle", SFX_VOLUME_CLEAR, 0, 140);
         }
         this.updateUI();
       }
 
       queueBattleChainEnergy(source, cells, chain) {
         const beamLevel = attackEnergyLevelForChain(chain);
+        if (chain === 2 && !this[source + "TwoChainCount"]) return;
         if (!this.isCpuBattleActive() || !this.cpu || !cells?.length || beamLevel <= 0) return;
         const originX = cells.reduce((sum, cell) => sum + cell.x, 0) / cells.length;
         const originY = cells.reduce((sum, cell) => sum + cell.y, 0) / cells.length;
@@ -4232,7 +4251,7 @@
           return;
         }
         const match = [...this.battleAttackTransfers].reverse().find(transfer => (
-          transfer.source === source && !transfer.payloadRows
+          transfer.source === source && transfer.chain === chain && !transfer.payloadRows
         ));
         if (!match) {
           this.deliverBattleCharge({ source, rows, payloadRows: rows, chain });
@@ -4344,7 +4363,7 @@
         });
         if (chain > 1) {
           this.effects.push({
-            type: "chainText",
+            type: "chainText", label: this.waveLabel,
             x: cx,
             y: Math.max(1.2, cy - 1.2),
             age: 0,
@@ -4509,6 +4528,8 @@
         const on = this.sound.toggleBgmMute();
         if (on && (
           this.state === "playing"
+          || this.state === "resolving"
+          || this.state === "riseWarning"
           || this.state === "storyStage"
           || this.state === "storyEnding"
           || this.state === "storyEndingTransition"
@@ -4524,11 +4545,9 @@
       update(now) {
         const dt = Math.min(50, now - this.lastTime);
         this.lastTime = now;
-        this.updateEffects(dt);
+        if (this.state !== "paused" && this.state !== "quitConfirm") this.updateEffects(dt);
         const shouldUpdateCpu = this.cpu
-          && this.state !== "quitConfirm"
-          && this.state !== "continueConfirm"
-          && (this.state === "playing" || this.state === "resolving" || this.state === "riseWarning" || this.cpu.riseWarningTimer > 0);
+          && (this.state === "playing" || this.state === "resolving" || this.state === "riseWarning");
         if (shouldUpdateCpu) this.cpu.update(now, dt);
         if (this.storyOpeningInputGuardTimer > 0) {
           this.storyOpeningInputGuardTimer = Math.max(0, this.storyOpeningInputGuardTimer - dt);
@@ -4568,7 +4587,7 @@
           this.storyStageTimer += dt;
           const dialogue = this.storyDialogueForMode();
           if (dialogue.length) {
-            this.storyDialogTimer += dt;
+            if (!this.manualReading) this.storyDialogTimer += dt;
             if (this.storyDialogTimer >= STORY_DIALOG_AUTO_MS) this.advanceStoryStage(true);
           }
           if (this.storyStageMode === "introFade" || this.storyStageMode === "clearFade" || this.storyStageMode === "endingFade") {
@@ -4641,13 +4660,8 @@
 
       updateTitleDemo(dt) {
         if (this.state !== "title") return;
-        this.titleDemoTimer += dt;
-        if (!this.titleDemoActive && this.titleDemoTimer >= TITLE_DEMO_DELAY_MS) {
-          this.titleDemoActive = true;
-          this.titleDemoPageTimer = 0;
-          this.titleDemoPage = 0;
-        }
         if (!this.titleDemoActive) return;
+        this.titleDemoTimer += dt;
         this.titleDemoPageTimer += dt;
         while (this.titleDemoPageTimer >= TITLE_DEMO_PAGE_MS) {
           this.titleDemoPageTimer -= TITLE_DEMO_PAGE_MS;
@@ -4665,6 +4679,15 @@
       }
 
       updateUI() {
+        const inShop = this.state === "title" && !this.titleDemoActive;
+        shop.hidden = !inShop;
+        document.body.classList.toggle("shop-open", inShop);
+        reading.hidden = this.state !== "storyStage";
+        appEl.classList.toggle("dialogue", !reading.hidden);
+        if (inShop) {
+          shop.querySelectorAll("[data-level]").forEach(button => button.setAttribute("aria-pressed", button.dataset.level === this.selectedDifficulty));
+          document.getElementById("table").textContent = dishes.slice(0, served).join(" ");
+        }
         appEl?.classList.toggle(
           "story-scene",
           this.state === "storyOpening"
@@ -4672,6 +4695,7 @@
             || this.state === "storyEnding"
             || this.state === "storyEndingTransition"
             || this.state === "storyStage"
+            || (this.state === "paused" && this.pauseReturnState === "storyStage")
         );
         appEl?.classList.toggle("story-scroll", this.state === "storyOpening" || this.state === "storyEnding");
         const uiSnapshot = [
@@ -4722,8 +4746,8 @@
         nextListEl.replaceChildren();
         for (let i = 0; i < count; i++) {
           const c = document.createElement("canvas");
-          c.width = count === 2 ? 145 : 290;
-          c.height = 88;
+          c.width = isTouchDevice() ? (count === 2 ? 96 : 148) : (count === 2 ? 145 : 290);
+          c.height = isTouchDevice() ? 116 : 88;
           c.className = "next-canvas";
           nextListEl.appendChild(c);
           drawMiniPiece(c.getContext("2d"), this.pieceQueue[i], i + 1);
@@ -4909,7 +4933,7 @@
           this.edgeButton("gpMenu", menu, () => this.start("cpu", this.selectedCpuLevel));
           return;
         }
-        this.setSoftDrop(down && !this.softDropInputLocked);
+        this.setSoftDrop((down || this.keys.has("ArrowDown")) && !this.softDropInputLocked);
         this.edgeButton("gpLeft", left, () => this.pressHorizontal(-1), () => this.releaseHorizontal(-1));
         this.edgeButton("gpRight", right, () => this.pressHorizontal(1), () => this.releaseHorizontal(1));
         this.edgeButton("gpRotateForward", face0 || face1, () => this.rotate(1));
@@ -4951,7 +4975,6 @@
     const logoImages = new Map();
     const storyImages = new Map();
     const dialogWrapCache = new Map();
-    const backgroundImages = [];
 
     function loadGameAssets() {
       frameImage.onload = () => {
@@ -4971,33 +4994,9 @@
         image.src = assetUrl(src);
         logoImages.set(key, image);
       }
-      for (const src of [...LEVEL_BACKGROUND_SOURCES, SECRET_BACKGROUND_SRC]) {
-        const image = new Image();
-        image.src = assetUrl(src);
-        backgroundImages.push(image);
-      }
-      for (let i = 1; i <= STORY_STAGES.length; i++) {
-        for (const suffix of ["a", "b"]) {
-          const image = new Image();
-          image.onload = () => requestAnimationFrame(() => {
-            if (game) drawBoard();
-          });
-          image.src = assetUrl(`${i}${suffix}.png`);
-          storyImages.set(`${i}${suffix}`, image);
-        }
-        const background = new Image();
-        background.onload = () => requestAnimationFrame(() => {
-          if (game) drawBoard();
-        });
-        background.src = assetUrl(`h${i}.png`);
-        storyImages.set(`h${i}`, background);
-      }
-      const ending = new Image();
-      ending.onload = () => requestAnimationFrame(() => {
-        if (game) drawBoard();
-      });
-      ending.src = assetUrl("h10.png");
-      storyImages.set("h10", ending);
+      // Story artwork loads as each scene approaches.
+      getStoryImage("h1");
+      getStoryImage("1b");
       for (const [type, info] of Object.entries(TILE_TYPES)) {
         const image = new Image();
         image.onload = () => {
@@ -5041,15 +5040,41 @@
 
     function setBackgroundForStoryStage(roundIndex = 0, instant = false) {
       const stageIndex = Math.max(1, Math.min(STORY_STAGES.length, roundIndex + 1));
-      setBackgroundImage(`h${stageIndex}.png`, instant);
+      getStoryImage(stageIndex + "b");
+      getStoryImage(stageIndex + "a");
+      setBackgroundImage(assetUrl(`h${stageIndex}.png`), instant);
     }
 
     function setEndingStoryBackground(instant = false) {
-      setBackgroundImage("h10.png", instant);
+      setBackgroundImage(assetUrl("h10.png"), instant);
     }
 
     loadGameAssets();
     game = new Game();
+    shop.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button || game.state !== "title") return;
+      game.unlockSoundFromInput();
+      if (button.dataset.level) {
+        game.setDifficulty(button.dataset.level);
+        game.sound.menuMove();
+      } else if (button.dataset.mode) {
+        requestMobileFullscreen();
+        game.playModeIndex = PLAY_MODES.findIndex(mode => mode.key === button.dataset.mode);
+        game.selectedPlayMode = button.dataset.mode;
+        game.enterModeSelect();
+        game.primaryAction();
+      } else {
+        game.resetTitleDemo();
+        game.titleDemoActive = true;
+        game.updateUI();
+      }
+    });
+    reading.onclick = () => {
+      game.manualReading = !game.manualReading;
+      reading.textContent = game.manualReading ? "手動送り" : "自動送り";
+      game.storyDialogTimer = 0;
+    };
 
     function shuffle(items) {
       const arr = [...items];
@@ -5152,7 +5177,7 @@
       return trial;
     }
 
-    function findClearGroupsInGrid(grid) {
+    function findClearGroupsInGrid(grid, minimum = 4) {
       const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
       const groups = [];
       for (let y = 0; y < ROWS; y++) {
@@ -5175,7 +5200,7 @@
               }
             }
           }
-          if (group.length >= 4) groups.push(group);
+          if (group.length >= minimum) groups.push(group);
         }
       }
       return groups;
@@ -5228,6 +5253,7 @@
         testGrid[cell.y][cell.x] = { tileType: cell.tileType };
       }
 
+      applyGravityToGrid(testGrid);
       const beforePotential = potentialGroupScore(testGrid);
       const simulation = simulateChainResult(testGrid);
       const afterPotential = potentialGroupScore(simulation.grid);
@@ -5321,8 +5347,7 @@
     }
 
     function attackEnergyLevelForChain(chain) {
-      if (chain < 2 || chain > ATTACK_ENERGY_MAX_BEAMS + 1) return 0;
-      return chain - 1;
+      return Math.max(0, Math.min(ATTACK_ENERGY_MAX_BEAMS, chain - 1));
     }
 
     function cpuStrengthConfig(key) {
@@ -5342,8 +5367,9 @@
       return {
         ...base,
         storyDifficulty: difficultyKey,
+        style: roundIndex,
         actionMs,
-        dropMultiplier,
+        dropMultiplier: roundIndex === 6 ? dropMultiplier * 0.83 : dropMultiplier,
         mistakeChance: clampNumber((base.mistakeChance || 0) * profile.mistakeScale + profile.mistakeAdd, 0, 0.98),
         mistakePoolRatio: clampNumber((base.mistakePoolRatio ?? 0.42) + profile.mistakePoolRatioAdd, 0.1, 0.8),
         stallChance: clampNumber((base.stallChance || 0) + profile.stallAdd, 0, 0.72),
@@ -5359,7 +5385,7 @@
         singleClearPenalty: (base.singleClearPenalty || 0) * profile.singleClearPenalty,
         lookaheadWeight: (base.lookaheadWeight || 0) * profile.lookaheadWeight,
         heightPenalty: (base.heightPenalty || 0) * profile.heightPenalty,
-        rushDropChance: clampNumber(rushDropChance, 0, 3),
+        rushDropChance: clampNumber(rushDropChance * (roundIndex === 6 ? 1.35 : 1), 0, 3),
         rushDropMs: Math.max(120, Math.round((base.rushDropMs || 260) * profile.rushDropMs)),
         rushDropMultiplier: clampNumber((base.rushDropMultiplier || 0.55) * profile.rushDropMultiplier, 0.24, 1)
       };
@@ -5747,6 +5773,7 @@
     }
 
     function drawBoard() {
+      if (!shop.hidden) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const now = performance.now();
       if (game.state === "storyOpening"
@@ -5810,22 +5837,24 @@
       ctx.strokeText(label, x, y - 18 * layout.scale);
       ctx.fillText(label, x, y - 18 * layout.scale);
       roundedRect(ctx, x - w / 2, y, w, h, h / 2);
-      const grad = ctx.createLinearGradient(x - w / 2, y, x + w / 2, y);
-      grad.addColorStop(0, "rgba(255, 149, 199, 0.78)");
-      grad.addColorStop(0.5, "rgba(255, 227, 111, 0.78)");
-      grad.addColorStop(1, "rgba(118, 224, 139, 0.78)");
-      ctx.fillStyle = grad;
+      const side = label === "PLAYER" ? "player" : "cpu";
+      const board = side === "player" ? game : game.cpu;
+      const incoming = pending + (board?.nextRise || 0);
+      ctx.fillStyle = incoming ? "#af253c" : "#53302a";
       ctx.fill();
-      ctx.strokeStyle = "rgba(124, 78, 37, 0.55)";
-      ctx.lineWidth = 1.4 * layout.scale;
-      roundedRect(ctx, x - w / 2, y, w, h, h / 2);
-      ctx.stroke();
-      if (pending > 0) {
-        ctx.fillStyle = "#ff5f76";
-        ctx.shadowColor = "rgba(255,95,118,0.45)";
-        ctx.shadowBlur = 8 * layout.scale;
-        ctx.font = `900 ${16 * layout.scale}px ui-sans-serif, system-ui`;
-        ctx.fillText(`NEXT +${pending}`, x, y + 42 * layout.scale);
+      ctx.shadowBlur = 0;
+      ctx.font = `900 ${21 * layout.scale}px system-ui`;
+      if (incoming) {
+        ctx.fillStyle = "#fff6d5";
+        ctx.fillText("予告 " + incoming + "段", x, y + h / 2);
+      } else {
+        for (let i = 0; i < 5; i++) {
+          const charged = i < 3 ? i < game[side + "SingleClearCount"] : i - 3 < game[side + "TwoChainCount"];
+          ctx.fillStyle = charged ? (i < 3 ? "#ffda53" : "#70fff6") : "#967364";
+          ctx.beginPath();
+          ctx.arc(x + (i - 2) * w / 6 + (i < 3 ? -1 : 1) * w / 28, y + h / 2, h * 0.29, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.restore();
     }
@@ -5860,7 +5889,7 @@
 
       ctx.fillStyle = "rgba(176, 72, 88, 0.9)";
       ctx.font = `900 ${13 * s}px ui-sans-serif, system-ui`;
-      ctx.fillText("ストーリーモード", x, y - 32 * s);
+      ctx.fillText(game.storyStage().enemy, x, y - 32 * s, w - 8 * s);
       ctx.fillStyle = "#7b4a22";
       ctx.font = `900 ${24 * s}px ui-sans-serif, system-ui`;
       ctx.fillText(`${round.round}/${KNOCKOUT_ROUNDS.length} 回戦`, x, y - 10 * s);
@@ -5868,6 +5897,8 @@
       ctx.font = `900 ${13 * s}px ui-sans-serif, system-ui`;
       ctx.fillText(`盤面 ${difficultyLabelJa(round.difficulty)} / 強さ ${difficultyLabelJa(game.storyDifficulty)}`, x, y + 13 * s);
 
+      const foe = getStoryImage(round.round + "b");
+      if (foe) drawContainImage(foe, x, y + 255 * s, w * 0.84, 185 * s, { shadowBlur: 5 });
       const dotsY = y + 36 * s;
       drawKnockoutWinDots(x - 36 * s, dotsY, game.knockoutPlayerWins, "#ff6f8f", s);
       drawKnockoutWinDots(x + 36 * s, dotsY, game.knockoutCpuWins, "#79a9ff", s);
@@ -6075,24 +6106,29 @@
       }
     }
 
-    function getLandingGuidePiece(board) {
+    function getLandingGuideCells(board) {
       if (!board?.currentPiece) return null;
       const piece = board.currentPiece;
       const cacheKey = `${piece.id}:${piece.x}:${piece.y}:${piece.rotation}`;
-      if (board.landingGuideCache?.key === cacheKey) return board.landingGuideCache.piece;
+      if (board.landingGuideCache?.key === cacheKey) return board.landingGuideCache.cells;
       let guide = { ...board.currentPiece };
       while (board.isValidPiece({ ...guide, y: guide.y + 1 })) {
         guide = { ...guide, y: guide.y + 1 };
       }
-      board.landingGuideCache = { key: cacheKey, piece: guide };
-      return guide;
+      // Settle each column bottom first, before any matches disappear.
+      const cells = board.getCells(guide).filter(cell => cell.y >= 0).sort((a, b) => b.y - a.y);
+      const floor = Array(COLS).fill(ROWS);
+      for (const cell of cells) {
+        while (cell.y + 1 < floor[cell.x] && !board.grid[cell.y + 1][cell.x]) cell.y++;
+        floor[cell.x] = cell.y;
+      }
+      board.landingGuideCache = { key: cacheKey, cells };
+      return cells;
     }
 
     function drawLandingGuide(board, layout, now) {
       if (board !== game || game.demoActive || board.state !== "playing" || !board.currentPiece) return;
-      const guide = getLandingGuidePiece(board);
-      if (!guide) return;
-      const cells = board.getCells(guide).filter(cell => cell.y >= 0);
+      const cells = getLandingGuideCells(board);
       if (!cells.length) return;
       const contact = board.hasGroundContact();
       const pulse = 0.72 + Math.sin(now * 0.008) * 0.14;
@@ -6136,6 +6172,31 @@
         ? Math.max(0, Math.sin(riseBounceT * Math.PI * 1.18)) * Math.pow(1 - riseBounceT, 0.7)
         : 0;
       ctx.translate(0, snap + riseOffset);
+      if (board.linkGroups?.length && now >= board.linksAt && !board.riseWarningTimer) {
+        ctx.save();
+        ctx.lineCap = "round";
+        for (const group of board.linkGroups) {
+          const ready = group.length === 3;
+          ctx.strokeStyle = ready ? "rgba(255,172,31,.79)" : "rgba(225,141,82,.36)";
+          ctx.lineWidth = layout.cell * (ready ? 0.67 : 0.46);
+          ctx.beginPath();
+          for (const a of group) {
+            const p = cellToPixelInLayout(layout, a.x, a.y);
+            for (const b of group) {
+              if (b.x < a.x || b.y < a.y || b.x - a.x + b.y - a.y !== 1) continue;
+              const q = cellToPixelInLayout(layout, b.x, b.y);
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+            }
+            if (ready) {
+              ctx.moveTo(p.x + layout.cell * 0.16, p.y);
+              ctx.arc(p.x, p.y, layout.cell * 0.16, 0, Math.PI * 2);
+            }
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
       let clearEffects = null;
       for (const effect of board.effects) {
         if (effect.type !== "clear") continue;
@@ -6384,11 +6445,11 @@
           ctx.font = `900 ${34 * s}px ui-sans-serif, system-ui`;
           ctx.lineWidth = 7 * s;
           ctx.strokeStyle = "rgba(16, 22, 32, 0.72)";
-          ctx.strokeText(`${effect.chain} CHAIN!`, 0, 0);
+          ctx.strokeText(effect.label || `${effect.chain}連鎖！`, 0, 0);
           ctx.fillStyle = "#ffe36f";
           ctx.shadowColor = "rgba(255, 218, 91, 0.75)";
           ctx.shadowBlur = 16;
-          ctx.fillText(`${effect.chain} CHAIN!`, 0, 0);
+          ctx.fillText(effect.label || `${effect.chain}連鎖！`, 0, 0);
           ctx.restore();
           continue;
         }
@@ -6614,7 +6675,14 @@
     }
 
     function getStoryImage(key) {
-      const image = storyImages.get(key);
+      let image = storyImages.get(key);
+      if (!image) {
+        image = new Image();
+        image.decoding = "async";
+        image.src = assetUrl(key + ".png");
+        if (storyImages.size >= 7) storyImages.delete(storyImages.keys().next().value);
+        storyImages.set(key, image);
+      }
       return image && image.complete && image.naturalWidth > 0 ? image : null;
     }
 
@@ -6931,7 +6999,7 @@
       const y = BOARD_Y + ROWS * CELL * 0.52;
       const w = 880;
       const h = 516;
-      const fade = Math.min(1, Math.max(0, (game.titleDemoTimer - TITLE_DEMO_DELAY_MS) / 420));
+      const fade = Math.min(1, game.titleDemoTimer / 250);
       const pageProgress = game.titleDemoPageTimer / TITLE_DEMO_PAGE_MS;
       ctx.save();
       ctx.globalAlpha = fade;
@@ -7046,7 +7114,32 @@
       ctx.restore();
     }
 
+    function cpuMenuRect(index) {
+      return { x: 245, y: 265 + index * 152, width: 510, height: 124 };
+    }
+
     function drawCpuLevelSelect() {
+      if (isTouchDevice()) {
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        roundedRect(ctx, 210, 126, 580, 606, 40);
+        ctx.fillStyle = "#fff4d7";
+        ctx.fill();
+        ctx.fillStyle = "#723113";
+        ctx.font = "900 51px system-ui";
+        ctx.fillText("CPUの強さ", 500, 200);
+        CPU_STRENGTHS.forEach((level, i) => {
+          const r = cpuMenuRect(i);
+          roundedRect(ctx, r.x, r.y, r.width, r.height, 55);
+          ctx.fillStyle = level.key === game.selectedCpuLevel ? "#ffb82f" : "#ffdca9";
+          ctx.fill();
+          ctx.fillStyle = "#632113";
+          ctx.fillText(level.label, 500, r.y + r.height / 2);
+        });
+        ctx.restore();
+        return;
+      }
       const x = BOARD_X + COLS * CELL / 2;
       const y = BOARD_Y + ROWS * CELL * 0.42;
       const pulse = (Math.sin(performance.now() / 500) + 1) / 2;
@@ -7335,8 +7428,11 @@
       ctx.shadowBlur = 6;
       ctx.font = "900 17px ui-sans-serif, system-ui";
       const returnHint = game.selectedPlayMode === "knockout"
-        ? "ボタンでモード選択 / Rで1回戦から"
-        : "ボタンで戻る / Rで再戦";
+        ? (isTouchDevice() ? "Aで戻る" : "ボタンでモード選択 / Rで1回戦から")
+        : (isTouchDevice() ? "Aで戻る　Bで再戦" : "ボタンで戻る / Rで再戦");
+      if (game.selectedPlayMode === "solo") {
+        ctx.fillText("最大 " + game.bestChain + "連鎖", x, y - 94);
+      }
       ctx.fillText(returnHint, x, y + (size ? size.h * 0.48 : 76));
       if (game.selectedPlayMode === "knockout") {
         const round = game.currentKnockoutRound();
@@ -7385,7 +7481,7 @@
       }
       if (game.state === "title") {
         drawModeLogo();
-        drawEndingPreviewHint();
+        if (location.protocol === "file:" && !isTouchDevice()) drawEndingPreviewHint();
         drawTitleDemo();
         return;
       }
@@ -7586,12 +7682,12 @@
     function drawStorySpeechBubble(entry, alpha = 1) {
       const isSystem = entry.speaker === "system";
       const mobile = isTouchDevice();
-      const x = isSystem ? canvas.width / 2 : entry.speaker === "tamapon" ? (mobile ? 335 : 316) : (mobile ? 665 : 684);
-      const y = isSystem ? (mobile ? 716 : 730) : (mobile ? 176 : 162);
-      const w = isSystem ? (mobile ? 700 : 560) : (mobile ? 520 : 438);
-      const bodySize = isSystem ? (mobile ? 34 : 25) : (mobile ? 31 : 22);
-      const nameSize = mobile ? 22 : 18;
-      const lineStep = isSystem ? (mobile ? 42 : 32) : (mobile ? 39 : 29);
+      const x = isSystem ? canvas.width / 2 : entry.speaker === "tamapon" ? (mobile ? 390 : 316) : (mobile ? 610 : 684);
+      const y = isSystem ? 187 : (mobile ? 193 : 162);
+      const w = isSystem ? (mobile ? 875 : 670) : (mobile ? 742 : 520);
+      const bodySize = isSystem ? (mobile ? 43 : 28) : (mobile ? 42 : 26);
+      const nameSize = mobile ? 31 : 20;
+      const lineStep = isSystem ? (mobile ? 52 : 34) : (mobile ? 51 : 32);
       const font = `900 ${bodySize}px ui-sans-serif, system-ui`;
       const displayLines = isSystem ? splitSystemDecorations(entry.lines) : entry.lines;
       const lines = wrapDialogLines(displayLines, w - (mobile ? 64 : 56), font, isSystem ? (mobile ? 3 : 2) : 5);
@@ -7682,7 +7778,7 @@
       const characterKey = entry.characterKey || defaultCharacterKey;
       const backdropKey = entry.backdropKey || (isEnding || (stageIndex === STORY_STAGES.length && isClear) ? "h10" : `h${stageIndex}`);
       const mobile = isTouchDevice();
-      drawStoryBackdrop(backdropKey, isEnding ? 0.14 : isClear ? 0.18 : 0.32, fadeAlpha);
+      if (currentBackgroundSrc !== assetUrl(backdropKey + ".png")) drawStoryBackdrop(backdropKey, 0.22, fadeAlpha);
       if (fadeAlpha <= 0.01) return;
 
       const pulse = Math.sin(performance.now() * 0.004) * 0.015;
@@ -7713,6 +7809,14 @@
       ctx.shadowBlur = 8;
       ctx.fillText(isEnding ? "エンディング" : `${stageIndex}皿目  ${stage.place}`, canvas.width / 2, mobile ? 42 : 36);
       ctx.restore();
+      if (isClear && entry.speaker === "system") {
+        ctx.save();
+        ctx.globalAlpha = fadeAlpha;
+        ctx.textAlign = "center";
+        ctx.font = "105px system-ui";
+        ctx.fillText(dishes[stageIndex - 1], 500, 790);
+        ctx.restore();
+      }
       drawStorySpeechBubble(entry, fadeAlpha);
 
       const progress = dialogue.length ? (game.storyDialogIndex + Math.min(1, game.storyDialogTimer / STORY_DIALOG_AUTO_MS)) / dialogue.length : 0;
@@ -7727,7 +7831,7 @@
       ctx.fillStyle = "rgba(255,255,255,0.62)";
       ctx.font = `800 ${mobile ? 17 : 13}px ui-sans-serif, system-ui`;
       ctx.textAlign = "center";
-      ctx.fillText("ボタンで次のセリフ", canvas.width / 2, canvas.height - (mobile ? 58 : 52));
+      ctx.fillText(mobile ? "タップで次へ　長押しでスキップ" : "ボタンで次のセリフ", canvas.width / 2, canvas.height - (mobile ? 58 : 52));
       ctx.restore();
     }
 
@@ -7924,7 +8028,7 @@
       const height = miniCtx.canvas.height;
       const compact = width < 200;
       miniCtx.clearRect(0, 0, width, height);
-      if (index > 1) {
+      if (index > 1 && !isTouchDevice()) {
         miniCtx.fillStyle = "#7c4e25";
         miniCtx.font = `800 ${compact ? 11 : 13}px ui-sans-serif, system-ui`;
         miniCtx.textAlign = "left";
@@ -7944,7 +8048,9 @@
       const availableH = height - (index > 1 ? 24 : 16);
       const maxScaleX = availableW / (TILE_SPRITE_SIZE * (1 + spanX * 0.72));
       const maxScaleY = availableH / (TILE_SPRITE_SIZE * (1 + spanY * 0.72));
-      const scale = Math.max(0.34, Math.min(compact ? 0.44 : 0.52, maxScaleX, maxScaleY));
+      const scale = isTouchDevice()
+        ? Math.min(0.86, maxScaleX * 1.25, maxScaleY * 1.25)
+        : Math.max(0.34, Math.min(compact ? 0.44 : 0.52, maxScaleX, maxScaleY));
       const gap = TILE_SPRITE_SIZE * scale * 0.72;
       const baseX = width / 2 - ((minX + maxX) * gap) / 2;
       const baseY = height * (index > 1 ? 0.58 : 0.5) - ((minY + maxY) * gap) / 2;
@@ -8072,7 +8178,7 @@
         mute: code === "KeyM" || lower === "m",
         restart: code === "KeyR" || lower === "r",
         quit: code === "KeyY" || lower === "y",
-        preview: code === "KeyC" || lower === "c"
+        preview: location.protocol === "file:" && (code === "KeyC" || lower === "c")
       };
     }
 
@@ -8235,22 +8341,20 @@
       if (!touchMovePadEl) return null;
       const rect = touchMovePadEl.getBoundingClientRect();
       if (!rect.width || !rect.height) return null;
-      for (const button of touchMovePadEl.querySelectorAll("[data-touch]")) {
-        const buttonRect = button.getBoundingClientRect();
-        if (
-          event.clientX >= buttonRect.left &&
-          event.clientX <= buttonRect.right &&
-          event.clientY >= buttonRect.top &&
-          event.clientY <= buttonRect.bottom
-        ) {
-          return button.dataset.touch;
-        }
+      const { clientX: x, clientY: y } = event;
+      const down = touchMovePadEl.querySelector('[data-touch="down"]').getBoundingClientRect();
+      const insideDown = x >= down.left && x <= down.right && y >= down.top && y <= down.bottom;
+      const starting = event.type === "pointerdown";
+      if (!starting && !activeTouchMovePadStartedHorizontal) {
+        return insideDown && activeTouchMovePadAction === "down" ? "down" : null;
       }
-      const xRatio = (event.clientX - rect.left) / rect.width;
-      const yRatio = (event.clientY - rect.top) / rect.height;
-      if (yRatio > 0.76) return "down";
-      if (yRatio > 0.68) return null;
-      return xRatio < 0.5 ? "left" : "right";
+      if (starting && insideDown) return "down";
+      const bottom = touchMovePadEl.querySelector('[data-touch="left"]').getBoundingClientRect().bottom;
+      if (y > bottom || y < rect.top - 12 || x < rect.left - 12 || x > rect.right + 12) return null;
+      const offset = x - (rect.left + rect.width / 2);
+      // Ignore thumb jitter near the dividing line.
+      if (!starting && Math.abs(offset) < 6) return activeTouchMovePadAction;
+      return offset < 0 ? "left" : "right";
     }
 
     function updateTouchMovePadHighlight(action) {
@@ -8277,6 +8381,7 @@
     }
 
     function releaseAllTouchControls() {
+      game.touchRotation = null;
       game.keys.delete("ArrowLeft");
       game.keys.delete("ArrowRight");
       game.keys.delete("ArrowDown");
@@ -8322,6 +8427,10 @@
         return;
       }
 
+      if (game.state === "resolving" && (action === "action" || action === "back")) {
+        game.touchRotation = { dir: action === "action" ? 1 : -1, generation: game.resolveGeneration, until: performance.now() + 100 };
+        return;
+      }
       if (action === "action") {
         if (game.state === "playing") game.rotate(1);
         else if (["title", "modeSelect", "cpuLevelSelect", "gameover", "continueConfirm", "quitConfirm", "paused"].includes(game.state)) {
@@ -8338,7 +8447,10 @@
         else if (game.state === "quitConfirm") game.cancelQuitConfirm();
         else if (game.state === "paused") game.resumeFromPause();
         else if (game.state === "continueConfirm") game.declineContinue();
-        else if (game.state === "gameover") game.confirmGameOver();
+        else if (game.state === "gameover" && game.canConfirmGameOver()) {
+          if (game.selectedPlayMode === "knockout") game.confirmGameOver();
+          else game.start();
+        }
         return;
       }
 
@@ -8425,9 +8537,11 @@
     touchMovePadEl?.addEventListener("pointerdown", event => {
       event.preventDefault();
       event.stopPropagation();
+      if (activeTouchMovePadPointerId !== null) return;
+      const action = touchMovePadActionFromPoint(event);
+      if (!action) return;
       touchMovePadEl.setPointerCapture?.(event.pointerId);
       activeTouchMovePadPointerId = event.pointerId;
-      const action = touchMovePadActionFromPoint(event);
       activeTouchMovePadStartedHorizontal = action === "left" || action === "right";
       setTouchMovePadAction(action);
     });
@@ -8439,7 +8553,7 @@
     });
     for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
       touchMovePadEl?.addEventListener(type, event => {
-        if (event.pointerId !== activeTouchMovePadPointerId && type !== "lostpointercapture") return;
+        if (event.pointerId !== activeTouchMovePadPointerId) return;
         event.preventDefault();
         event.stopPropagation();
         clearTouchMovePadAction();
@@ -8452,6 +8566,7 @@
         event.stopPropagation();
         button.setPointerCapture?.(event.pointerId);
         button.classList.add("is-pressed");
+        if (game.state === "storyStage" && button.dataset.touch === "action") armStorySkip();
         handleTouchPress(button.dataset.touch);
       });
       for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
@@ -8486,12 +8601,39 @@
       game.primaryAction();
     });
 
-    canvas.addEventListener("pointerdown", () => {
+    let skipTimer;
+    function armStorySkip() {
+      clearTimeout(skipTimer);
+      const mode = game.storyStageMode;
+      const round = game.knockoutRoundIndex;
+      skipTimer = setTimeout(() => {
+        if (game.state !== "storyStage" || game.storyStageMode !== mode || round !== game.knockoutRoundIndex) return;
+        game.storyDialogIndex = Math.max(0, game.storyDialogueForMode().length - 1);
+        game.advanceStoryStage();
+      }, 550);
+    }
+    for (const type of ["pointerup", "pointercancel", "blur"]) {
+      window.addEventListener(type, () => clearTimeout(skipTimer), true);
+    }
+    canvas.addEventListener("pointerdown", event => {
+      if (game.state === "cpuLevelSelect" && isTouchDevice()) {
+        const box = canvas.getBoundingClientRect();
+        const x = (event.clientX - box.left) * canvas.width / box.width;
+        const y = (event.clientY - box.top) * canvas.height / box.height;
+        const level = CPU_STRENGTHS.find((item, i) => {
+          const r = cpuMenuRect(i);
+          return x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height;
+        });
+        if (level) game.start("cpu", level.key);
+        return;
+      }
+      if (game.state === "storyStage") armStorySkip();
+      if (game.state === "paused" && game.pauseReturnState === "storyStage") return;
       requestMobileFullscreen();
       if (game.advanceStoryStage()) return;
       if (game.skipStoryEnding()) return;
       if (game.skipStoryOpening()) return;
-      game.returnToTitleFromDemo();
+      if (!game.dismissTitleDemo()) game.returnToTitleFromDemo();
     });
 
     window.addEventListener("blur", () => {
